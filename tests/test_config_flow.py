@@ -55,6 +55,42 @@ async def test_user_flow_success(
     assert result["result"].unique_id == "mock_user_id"
 
 
+async def test_config_flow_injects_ha_websession(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_token_manager: AsyncMock,
+) -> None:
+    """Test config flow injects HA's shared aiohttp ClientSession into SDK classes."""
+    from unittest.mock import patch
+
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+    expected_session = async_get_clientsession(hass)
+    with (
+        patch(
+            "custom_components.electrolux_pro.config_flow.ApplianceClient",
+            return_value=appliances,
+        ) as client_cls,
+        patch(
+            "custom_components.electrolux_pro.config_flow.TokenManager",
+            return_value=mock_token_manager,
+        ) as tm_cls,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input=valid_user_input
+        )
+
+    assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert tm_cls.call_args.kwargs["session"] is expected_session
+    assert all(
+        call.kwargs["session"] is expected_session
+        for call in client_cls.call_args_list
+    )
+
+
 async def test_user_flow_invalid_auth(
     hass: HomeAssistant, appliances: AsyncMock, mock_token_manager: AsyncMock
 ) -> None:

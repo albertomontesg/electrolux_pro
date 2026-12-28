@@ -384,3 +384,27 @@ async def test_setup_rolls_back_listeners_on_partial_failure(
     mock_appliance_client.remove_all_listeners_by_appliance_id.assert_called_once_with(
         app1.appliance.applianceId
     )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
+async def test_setup_injects_ha_websession(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test setup injects HA's shared aiohttp ClientSession into SDK classes."""
+    from unittest.mock import patch
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+    expected_session = async_get_clientsession(hass)
+    with (
+        patch(
+            "custom_components.electrolux_pro.ApplianceClient",
+            return_value=appliances,
+        ) as client_cls,
+        patch("custom_components.electrolux_pro.TokenManager") as tm_cls,
+    ):
+        await setup_integration(hass, mock_config_entry)
+
+    assert tm_cls.call_args.kwargs["session"] is expected_session
+    assert client_cls.call_args.kwargs["session"] is expected_session

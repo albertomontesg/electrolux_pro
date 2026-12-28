@@ -54,7 +54,10 @@ class ElectroluxBaseEntity[T: ApplianceData](
             name=appliance_name,
             manufacturer=appliance_info.brand,
             model=appliance_info.model,
-            serial_number=appliance_info.serialNumber,
+            model_id=appliance_data.model_id,
+            serial_number=appliance_data.serial_number or appliance_info.serialNumber,
+            sw_version=appliance_data.sw_version,
+            hw_version=appliance_data.hw_version,
         )
 
     @property

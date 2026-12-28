@@ -19,6 +19,8 @@ import probatio
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_API_KEY
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import CONF_REFRESH_TOKEN, DOMAIN, USER_AGENT
 
@@ -41,9 +43,12 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             try:
-                token_manager = await _authenticate_user(user_input)
+                session = async_get_clientsession(self.hass)
+                token_manager = await _authenticate_user(self.hass, user_input)
                 client = ApplianceClient(
-                    token_manager=token_manager, external_user_agent=USER_AGENT
+                    token_manager=token_manager,
+                    external_user_agent=USER_AGENT,
+                    session=session,
                 )
                 email = (await client.get_user_email()).email
             except InvalidCredentialsException, BadCredentialsException:
@@ -78,7 +83,7 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input:
             try:
-                token_manager = await _authenticate_user(user_input)
+                token_manager = await _authenticate_user(self.hass, user_input)
             except InvalidCredentialsException, BadCredentialsException:
                 errors["base"] = "invalid_auth"
             except FailedConnectionException:
@@ -105,7 +110,7 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input:
             try:
-                token_manager = await _authenticate_user(user_input)
+                token_manager = await _authenticate_user(self.hass, user_input)
             except InvalidCredentialsException, BadCredentialsException:
                 errors["base"] = "invalid_auth"
             except FailedConnectionException:
@@ -141,17 +146,23 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-async def _authenticate_user(user_input: Mapping[str, Any]) -> TokenManager:
+async def _authenticate_user(
+    hass: HomeAssistant, user_input: Mapping[str, Any]
+) -> TokenManager:
+    session = async_get_clientsession(hass)
     token_manager = TokenManager(
         access_token=user_input[CONF_ACCESS_TOKEN],
         refresh_token=user_input[CONF_REFRESH_TOKEN],
         api_key=user_input[CONF_API_KEY],
+        session=session,
     )
 
     token_manager.ensure_credentials()
 
     appliance_client = ApplianceClient(
-        token_manager=token_manager, external_user_agent=USER_AGENT
+        token_manager=token_manager,
+        external_user_agent=USER_AGENT,
+        session=session,
     )
 
     # Test a connection in the config flow

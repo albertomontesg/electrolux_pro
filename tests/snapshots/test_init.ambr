@@ -21,7 +21,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'HYGENIC600',
-    'model_id': None,
+    'model_id': '900402068',
     'name': '700series vacuum',
     'name_by_user': None,
     'serial_number': '22400095',
@@ -39,7 +39,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'v4.0.4',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -51,11 +51,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'RCB732E9MX',
-    'model_id': None,
+    'model_id': '999011403',
     'name': 'Ayran',
     'name_by_user': None,
     'serial_number': '20220412',
-    'sw_version': None,
+    'sw_version': 'v39.00.00 (NIU v1.9.2_hacl)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -81,7 +81,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'ER81UW3SW',
-    'model_id': None,
+    'model_id': '900402423',
     'name': 'Cybele vacuum',
     'name_by_user': None,
     'serial_number': '52400051',
@@ -99,7 +99,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00008458A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -111,11 +111,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'SprayZone',
-    'model_id': None,
+    'model_id': '911438421',
     'name': 'Dish Washer',
     'name_by_user': None,
     'serial_number': '33109002',
-    'sw_version': None,
+    'sw_version': 'v4.0.0S_argo',
     'via_device_id': <ANY>,
   })
 # ---
@@ -129,7 +129,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00007029A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -141,11 +141,11 @@
     }),
     'manufacturer': 'FRIGIDAIRE',
     'model': 'FHWW103WB1',
-    'model_id': None,
+    'model_id': '912076029',
     'name': 'Air Conditioner',
     'name_by_user': None,
     'serial_number': '20220017',
-    'sw_version': None,
+    'sw_version': 'v3.0.0_argo',
     'via_device_id': <ANY>,
   })
 # ---
@@ -171,7 +171,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'PURE500',
-    'model_id': None,
+    'model_id': '956006956',
     'name': 'Air Purifier',
     'name_by_user': None,
     'serial_number': '24200001',
@@ -201,7 +201,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'COMFORT600',
-    'model_id': None,
+    'model_id': '950011600',
     'name': 'Portable Air Conditioner',
     'name_by_user': None,
     'serial_number': '44709990',
@@ -219,7 +219,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00006778A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -231,11 +231,11 @@
     }),
     'manufacturer': 'FRIGIDAIRE',
     'model': 'FGAC5044W1',
-    'model_id': None,
+    'model_id': '950133061',
     'name': 'Dehumidifier',
     'name_by_user': None,
     'serial_number': '98802845',
-    'sw_version': None,
+    'sw_version': 'v1.9.1_srac',
     'via_device_id': <ANY>,
   })
 # ---
@@ -249,7 +249,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00007645A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -261,11 +261,11 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'OE9XS',
-    'model_id': None,
+    'model_id': '900412569',
     'name': 'Fenix',
     'name_by_user': None,
     'serial_number': '43319382',
-    'sw_version': None,
+    'sw_version': 'v3.0.0S_argo',
     'via_device_id': <ANY>,
   })
 # ---
@@ -279,7 +279,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00008607A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -291,11 +291,11 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'DQ90X',
-    'model_id': None,
+    'model_id': '925060678',
     'name': 'Refrigerator with filters',
     'name_by_user': None,
     'serial_number': '12375757',
-    'sw_version': None,
+    'sw_version': 'JHBG0E00 (NIU v5.4.2)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -321,7 +321,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'ULTIMATE700',
-    'model_id': None,
+    'model_id': '900402278',
     'name': 'Gordias vacuum',
     'name_by_user': None,
     'serial_number': '33200020',
@@ -339,7 +339,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00008458A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -351,11 +351,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'DDC8271W',
-    'model_id': None,
+    'model_id': '999008105',
     'name': 'Ceiling Hood',
     'name_by_user': None,
     'serial_number': '99010299',
-    'sw_version': None,
+    'sw_version': 'v4.0.0S_argo',
     'via_device_id': <ANY>,
   })
 # ---
@@ -369,7 +369,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00031110B',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -381,11 +381,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'TU84CF43CB',
-    'model_id': None,
+    'model_id': '999008120',
     'name': 'Peacock hob',
     'name_by_user': None,
     'serial_number': '99907833',
-    'sw_version': None,
+    'sw_version': 'S0004120121 (NIU v4.8.06rc2_argo)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -411,7 +411,7 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'i92',
-    'model_id': None,
+    'model_id': '900277470',
     'name': 'Pure i9 vacuum',
     'name_by_user': None,
     'serial_number': '04300049',
@@ -429,7 +429,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'S00008458A',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -441,11 +441,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'NBX7P631SB',
-    'model_id': None,
+    'model_id': '949288049',
     'name': 'PUX pizza oven',
     'name_by_user': None,
     'serial_number': '11112225',
-    'sw_version': None,
+    'sw_version': 'v4.0.0S_argo',
     'via_device_id': <ANY>,
   })
 # ---
@@ -459,7 +459,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'Oven_C000000062_0.0.31',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -471,11 +471,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'NBP9S831AB',
-    'model_id': None,
+    'model_id': '944035064',
     'name': 'Supex oven',
     'name_by_user': None,
     'serial_number': '27032025',
-    'sw_version': None,
+    'sw_version': 'S0005330604 (NIU v4.6.06_argo)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -489,7 +489,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'UDA1MC07',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -501,11 +501,11 @@
     }),
     'manufacturer': 'ELECTROLUX',
     'model': 'EW9H778P9',
-    'model_id': None,
+    'model_id': '999120000',
     'name': 'Dryer',
     'name_by_user': None,
     'serial_number': '74852244',
-    'sw_version': None,
+    'sw_version': 'TRB40034 (NIU v5.4.0)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -519,7 +519,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'URCA003H',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -531,11 +531,11 @@
     }),
     'manufacturer': 'AEG',
     'model': '9000 Series',
-    'model_id': None,
+    'model_id': '999007132',
     'name': 'Washer Dryer',
     'name_by_user': None,
     'serial_number': '23300001',
-    'sw_version': None,
+    'sw_version': 'WKB32011 (NIU v3.0.0S_argo)',
     'via_device_id': <ANY>,
   })
 # ---
@@ -549,7 +549,7 @@
     }),
     'disabled_by': None,
     'entry_type': None,
-    'hw_version': None,
+    'hw_version': 'URCA003C',
     'id': <ANY>,
     'identifiers': set({
       tuple(
@@ -561,11 +561,11 @@
     }),
     'manufacturer': 'AEG',
     'model': 'LR744P96Q',
-    'model_id': None,
+    'model_id': '999007091',
     'name': 'Washing Machine',
     'name_by_user': None,
     'serial_number': '22002306',
-    'sw_version': None,
+    'sw_version': 'WKB32010 (NIU v3.0.0S_argo)',
     'via_device_id': <ANY>,
   })
 # ---

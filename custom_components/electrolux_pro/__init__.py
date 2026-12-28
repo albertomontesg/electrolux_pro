@@ -25,6 +25,7 @@ from homeassistant.const import CONF_ACCESS_TOKEN, CONF_API_KEY, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 
@@ -61,9 +62,12 @@ PLATFORMS = [
 async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> bool:
     """Set up Electrolux integration entry."""
 
+    session = async_get_clientsession(hass)
     token_manager = create_token_manager(hass, entry)
     client = ApplianceClient(
-        token_manager=token_manager, external_user_agent=USER_AGENT
+        token_manager=token_manager,
+        external_user_agent=USER_AGENT,
+        session=session,
     )
 
     try:
@@ -235,6 +239,7 @@ def create_token_manager(
         entry.data[CONF_REFRESH_TOKEN],
         entry.data[CONF_API_KEY],
         save_tokens,
+        session=async_get_clientsession(hass),
     )
 
 
