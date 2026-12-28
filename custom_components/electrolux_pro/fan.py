@@ -23,6 +23,8 @@ from .entity import ElectroluxBaseEntity
 from .entity_helper import async_setup_entities_helper
 from .util import convert_to_snake_case
 
+PARALLEL_UPDATES = 1
+
 
 def build_entities_for_appliance(
     appliance_data: ApplianceData,

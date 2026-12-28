@@ -22,6 +22,8 @@ from .entity_helper import async_setup_entities_helper
 
 _LOGGER = logging.getLogger(__name__)
 
+PARALLEL_UPDATES = 1
+
 
 def build_entities_for_appliance(
     appliance_data: ApplianceData,

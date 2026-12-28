@@ -15,6 +15,7 @@ from electrolux_group_developer_sdk.constants import (
 from electrolux_group_developer_sdk.feature_constants import CHILD_LOCK
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -23,6 +24,8 @@ from .const import DOMAIN
 from .coordinator import ElectroluxConfigEntry, ElectroluxDataUpdateCoordinator
 from .entity import ElectroluxBaseEntity
 from .entity_helper import async_setup_entities_helper
+
+PARALLEL_UPDATES = 1
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -40,6 +43,7 @@ HOB_ELECTROLUX_SWITCHES: tuple[ElectroluxSwitchDescription[HBAppliance], ...] = 
     ElectroluxSwitchDescription[HBAppliance](
         key="child_lock",
         translation_key="child_lock",
+        entity_category=EntityCategory.CONFIG,
         exists_fn=lambda appliance: appliance.is_feature_supported(CHILD_LOCK),
         value_fn=lambda appliance: appliance.get_current_child_lock(),
         turn_on_fn=lambda appliance: appliance.get_enable_child_lock_command(),

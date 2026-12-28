@@ -39,6 +39,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -48,6 +49,8 @@ from .entity_helper import async_setup_entities_helper
 from .util import convert_to_snake_case
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 0
 
 T = TypeVar("T", bound=ApplianceData)
 
@@ -86,6 +89,7 @@ GENERAL_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription, ...] = (
         key="connection_state",
         translation_key="connection_state",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_connection_state_value_fn,
         mapping={"connected": True, "disconnected": False},
     ),
@@ -96,6 +100,7 @@ HOB_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[HBAppliance], ..
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
         device_class=BinarySensorDeviceClass.LOCK,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},
@@ -127,6 +132,7 @@ HOOD_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[HDAppliance], .
     ElectroluxBinarySensorDescription(
         key="hood_auto_switch_off_event",
         translation_key="hood_auto_switch_off_event",
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(
             HOOD_AUTO_SWITCH_OFF_EVENT
         ),
@@ -135,6 +141,7 @@ HOOD_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[HDAppliance], .
     ElectroluxBinarySensorDescription(
         key="hood_filter_charcoal_enabled",
         translation_key="hood_filter_charcoal_enabled",
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(
             HOOD_FILTER_CHARC_ENABLE
         ),
@@ -161,6 +168,7 @@ CARE_ELECTROLUX_SENSORS: tuple[
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
         device_class=BinarySensorDeviceClass.LOCK,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},
@@ -220,6 +228,7 @@ REFRIGERATOR_GENERIC_ELECTROLUX_SENSORS: tuple[
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
         device_class=BinarySensorDeviceClass.LOCK,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},

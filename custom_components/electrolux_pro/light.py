@@ -33,6 +33,8 @@ from .entity import ElectroluxBaseEntity
 from .entity_helper import async_setup_entities_helper
 from .util import convert_to_snake_case, round_to_valid_step_int
 
+PARALLEL_UPDATES = 1
+
 COLOR_RANGE = (0, 100)
 COLOR_KELVIN_RANGE = (2200, 6500)
 

@@ -39,6 +39,8 @@ from .util import convert_to_snake_case
 
 _LOGGER = logging.getLogger(__name__)
 
+PARALLEL_UPDATES = 1
+
 type SupportedAppliance = (
     WMAppliance | WDAppliance | TDAppliance | DWAppliance | OVAppliance | SOAppliance
 )

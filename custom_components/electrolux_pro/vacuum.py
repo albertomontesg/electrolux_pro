@@ -31,6 +31,7 @@ from .entity import ElectroluxBaseEntity
 from .entity_helper import async_setup_entities_helper
 
 _LOGGER = logging.getLogger(__name__)
+PARALLEL_UPDATES = 1
 VACUUM_ACTIVITY_MAP = {
     1: VacuumActivity.CLEANING,  # Cleaning
     2: VacuumActivity.PAUSED,  # PausedCleaning

@@ -55,6 +55,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    EntityCategory,
     UnitOfDensity,
     UnitOfRatio,
     UnitOfTemperature,
@@ -78,6 +79,8 @@ from .util import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 0
 
 APPLIANCE_STATE_KNOWN_VALUES = {
     "alarm",
@@ -173,6 +176,7 @@ def _get_appliance_state_submodule_description[T: CRAppliance | SOAppliance]() -
     return ElectroluxSubmoduleEnumSensorDescription[T](
         key="appliance_state",
         translation_key="appliance_state",
+        device_class=SensorDeviceClass.ENUM,
         exists_fn=lambda appliance, cavity: appliance.is_cavity_feature_supported(
             cavity, APPLIANCE_STATE
         ),
@@ -198,6 +202,7 @@ def _get_remote_control_description[
         key="remote_control",
         translation_key="remote_control",
         device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(REMOTE_CONTROL),
         value_fn=lambda appliance: appliance.get_current_remote_control(),
         feature_name=REMOTE_CONTROL,
@@ -248,8 +253,10 @@ OVEN_ELECTROLUX_SENSORS: tuple[ElectroluxSensorDescription[OVAppliance], ...] = 
     ElectroluxSensorDescription(
         key="running_time",
         translation_key="running_time",
+        entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.SECONDS,
         suggested_unit_of_measurement=UnitOfTime.HOURS,
         exists_fn=lambda appliance: appliance.is_feature_supported(RUNNING_TIME),
@@ -352,8 +359,10 @@ STRUCTURED_OVEN_CAVITY_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleSensorDescription(
         key="running_time",
         translation_key="running_time",
+        entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.SECONDS,
         suggested_unit_of_measurement=UnitOfTime.HOURS,
         exists_fn=lambda appliance, cavity: appliance.is_cavity_feature_supported(
@@ -466,6 +475,7 @@ CARE_ELECTROLUX_SENSORS: tuple[
     ElectroluxEnumSensorDescription(
         key="cycle_phase",
         translation_key="cycle_phase",
+        device_class=SensorDeviceClass.ENUM,
         exists_fn=lambda appliance: appliance.is_feature_supported(CYCLE_PHASE),
         value_fn=_get_cycle_phase,
         feature_name=CYCLE_PHASE,
@@ -526,6 +536,8 @@ REFRIGERATOR_GENERIC_ELECTROLUX_SENSORS: tuple[
     ElectroluxEnumSensorDescription(
         key="filter_state_water",
         translation_key="filter_state_water",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(WATER_FILTER_STATE),
         value_fn=lambda appliance: appliance.get_current_water_filter_state(),
         feature_name=WATER_FILTER_STATE,
@@ -534,6 +546,8 @@ REFRIGERATOR_GENERIC_ELECTROLUX_SENSORS: tuple[
     ElectroluxEnumSensorDescription(
         key="filter_state_air",
         translation_key="filter_state_air",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_feature_supported(AIR_FILTER_STATE),
         value_fn=lambda appliance: appliance.get_current_air_filter_state(),
         feature_name=AIR_FILTER_STATE,
@@ -547,6 +561,8 @@ EXTRA_CAVITY_TEMPERATURE_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleTemperatureSensorDescription(
         key="target_temperature",
         translation_key="target_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
         exists_fn=lambda appliance, submodule: (
             appliance.is_cavity_feature_supported(submodule, TARGET_TEMPERATURE_C)
             or appliance.is_cavity_feature_supported(submodule, TARGET_TEMPERATURE_F)
@@ -574,6 +590,8 @@ HOB_ELECTROLUX_SENSORS: tuple[ElectroluxSensorDescription[HBAppliance], ...] = (
     ElectroluxEnumSensorDescription(
         key="hob_hood_window_notification",
         translation_key="hob_hood_window_notification",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
         exists_fn=lambda appliance: appliance.is_hood_feature_supported(
             HOB_HOOD_WINDOW_NOTIFICATION
         ),
@@ -589,6 +607,7 @@ HOB_ZONE_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleEnumSensorDescription(
         key="zone_residual_heat_state",
         translation_key="zone_residual_heat_state",
+        device_class=SensorDeviceClass.ENUM,
         exists_fn=lambda appliance, hob_zone: appliance.is_hob_zone_feature_supported(
             hob_zone, ZONE_RESIDUAL_HEAT_STATE
         ),
@@ -603,6 +622,7 @@ HOB_ZONE_ELECTROLUX_SENSORS: tuple[
 VACUUM_ELECTROLUX_SENSORS: tuple[ElectroluxSensorDescription[RVCAppliance], ...] = (
     ElectroluxSensorDescription(
         key="battery_percentage",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=UnitOfRatio.PERCENTAGE,
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
@@ -634,6 +654,7 @@ AIR_PURIFIER_ELECTROLUX_SENSORS: tuple[
     ElectroluxSensorDescription(
         key="pm_1",
         device_class=SensorDeviceClass.PM1,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
         exists_fn=lambda appliance: _is_air_quality_sensor_supported(appliance, PM_1),
         value_fn=lambda appliance: appliance.get_current_air_quality(PM_1),
@@ -641,6 +662,7 @@ AIR_PURIFIER_ELECTROLUX_SENSORS: tuple[
     ElectroluxSensorDescription(
         key="pm_2_5",
         device_class=SensorDeviceClass.PM25,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
         exists_fn=lambda appliance: _is_air_quality_sensor_supported(appliance, PM_2_5),
         value_fn=lambda appliance: appliance.get_current_air_quality(PM_2_5),
@@ -648,6 +670,7 @@ AIR_PURIFIER_ELECTROLUX_SENSORS: tuple[
     ElectroluxSensorDescription(
         key="pm_10",
         device_class=SensorDeviceClass.PM10,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
         exists_fn=lambda appliance: _is_air_quality_sensor_supported(appliance, PM_10),
         value_fn=lambda appliance: appliance.get_current_air_quality(PM_10),
@@ -655,6 +678,7 @@ AIR_PURIFIER_ELECTROLUX_SENSORS: tuple[
     ElectroluxSensorDescription(
         key="tvoc",
         device_class=SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS_PARTS,
+        state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfRatio.PARTS_PER_BILLION,
         exists_fn=lambda appliance: _is_air_quality_sensor_supported(appliance, TVOC),
         value_fn=lambda appliance: appliance.get_current_air_quality(TVOC),

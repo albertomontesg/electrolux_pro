@@ -37,6 +37,7 @@ from .entity_helper import async_setup_entities_helper
 from .util import round_to_multiple_of_step
 
 _LOGGER = logging.getLogger(__name__)
+PARALLEL_UPDATES = 1
 _HAS_NATIVE_CLIMATE_TEMP = hasattr(ClimateEntity, "native_temperature_unit")
 
 ELECTROLUX_TO_HA_MODES = {

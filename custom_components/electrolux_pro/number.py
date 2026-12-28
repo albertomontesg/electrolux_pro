@@ -35,6 +35,8 @@ from .util import convert_to_snake_case, round_to_multiple_of_step
 
 _LOGGER = logging.getLogger(__name__)
 
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class ElectroluxNumberBaseDescription[T: ApplianceData, **P1 = [T], **P2 = [T]](

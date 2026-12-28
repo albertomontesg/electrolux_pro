@@ -38,6 +38,7 @@ from electrolux_group_developer_sdk.feature_constants import (
 )
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -49,6 +50,8 @@ from .entity_helper import async_setup_entities_helper
 from .util import convert_to_snake_case
 
 _LOGGER = logging.getLogger(__name__)
+
+PARALLEL_UPDATES = 1
 
 OVEN_PROGRAM_TO_HA_OPTION: dict[str, str] = {
     "AUGRATIN": "augratin",
@@ -591,6 +594,7 @@ HB_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[HBAppliance], ...] = (
     ElectroluxSelectDescription(
         key="sound_tone",
         translation_key="sound_tone",
+        entity_category=EntityCategory.CONFIG,
         get_current_option=lambda appliance: appliance.get_current_key_sound_tone(),
         get_supported_options=lambda appliance: (
             appliance.get_supported_key_sound_tone()
