@@ -11,6 +11,12 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.electrolux_pro.climate import (
+    AC_FAN_SPEED_CONVERTER,
+    AC_MODE_CONVERTER,
+    DAM_AC_FAN_SPEED_CONVERTER,
+    DAM_AC_MODE_CONVERTER,
+)
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
     FAN_AUTO,
@@ -312,3 +318,15 @@ async def test_commands(
     assert appliances.send_command.mock_calls == [
         call(appliance_id, command) for command in commands
     ]
+
+
+def test_climate_converters_none_values() -> None:
+    """Test climate mode and fan speed converters handle None cleanly."""
+    for converter in (
+        AC_MODE_CONVERTER,
+        DAM_AC_MODE_CONVERTER,
+        AC_FAN_SPEED_CONVERTER,
+        DAM_AC_FAN_SPEED_CONVERTER,
+    ):
+        assert converter.map_to_string(None) is None
+        assert converter.map_from_string(None) is None

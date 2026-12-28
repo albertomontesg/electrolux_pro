@@ -15,7 +15,7 @@ from pytest_homeassistant_custom_component.common import (
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.vacuum import DOMAIN as VACUUM_DOMAIN
+from homeassistant.components.vacuum import DOMAIN as VACUUM_DOMAIN, Segment
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceValidationError
 from homeassistant.exceptions import HomeAssistantError
@@ -718,4 +718,58 @@ async def test_clean_area_errors(
             blocking=True,
         )
     assert exc_info.value.translation_key == error_reason
+    appliances.send_command.assert_not_called()
+
+
+@pytest.mark.parametrize("appliance_fixture", ["cybele_vacuum"])
+async def test_vacuum_segment_change_detection_and_error_handling(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test vacuum segment change detection creates repair issue and handles SDK errors."""
+    appliance_id = get_appliance_id("cybele_vacuum")
+    await setup_integration(hass, mock_config_entry)
+    coordinator = mock_config_entry.runtime_data.coordinators[appliance_id]
+    entity_id = "vacuum.cybele_vacuum"
+
+    entity_registry.async_update_entity_options(
+        entity_id,
+        VACUUM_DOMAIN,
+        {
+            "area_mapping": {"area_id_1": ["1_11"]},
+            "last_seen_segments": [
+                {"id": "1_99", "name": "Old Room", "group": None},
+            ],
+        },
+    )
+
+    with patch(
+        "custom_components.electrolux_pro.vacuum.ElectroluxVacuumEntity.async_create_segments_issue"
+    ) as mock_issue:
+        coordinator.async_set_updated_data(coordinator.data)
+        await hass.async_block_till_done()
+        mock_issue.assert_called_once()
+
+    # Same segments should NOT raise a new issue
+    entity_comp = hass.data["entity_components"][VACUUM_DOMAIN]
+    vac_entity = entity_comp.get_entity(entity_id)
+    assert vac_entity is not None
+    assert vac_entity._is_same_segments(
+        [Segment(id="1_11", name="Room")], [Segment(id="1_11", name="Room")]
+    )
+    assert not vac_entity._is_same_segments(
+        [Segment(id="1_11", name="Room")], [Segment(id="1_11", name="Renamed")]
+    )
+
+    # SDK error during segment check should be caught and logged without crashing
+    appliances.get_memory_maps.side_effect = ApplianceClientException(
+        status=500, message="map fetch error"
+    )
+    await vac_entity._check_for_segments_update()
+
+    # Empty zone_ids early return
+    appliances.send_command.reset_mock()
+    await vac_entity.async_clean_segments([])
     appliances.send_command.assert_not_called()
