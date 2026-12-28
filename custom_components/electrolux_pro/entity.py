@@ -50,6 +50,7 @@ class ElectroluxBaseEntity[T: ApplianceData](
 
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, appliance_id)},
+            via_device_id=coordinator.config_entry.runtime_data.hub_device_id,
             name=appliance_name,
             manufacturer=appliance_info.brand,
             model=appliance_info.model,

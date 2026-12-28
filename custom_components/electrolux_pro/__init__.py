@@ -25,6 +25,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+from .cloud_device import ElectroluxCloudStatus, register_cloud_hub_device
 from .const import CONF_REFRESH_TOKEN, DOMAIN, NEW_APPLIANCE_SIGNAL, USER_AGENT
 from .coordinator import (
     ElectroluxConfigEntry,
@@ -72,13 +73,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
         raise ConfigEntryNotReady from e
 
     coordinators: dict[str, ElectroluxDataUpdateCoordinator] = {}
+    cloud_status = ElectroluxCloudStatus(api_connected=True, sse_connected=False)
     on_livestream_opening_callback_list: list[Callable[[], Awaitable[None]]] = []
 
-    async def check_for_new_devices_callback() -> None:
-        """Trigger _check_for_new_devices asynchronously."""
+    async def on_livestream_opened_callback() -> None:
+        """Mark SSE stream connected and check for new/removed devices."""
+        cloud_status.set_sse_connected(True)
         await _check_for_new_devices(hass, entry, client)
 
-    on_livestream_opening_callback_list.append(check_for_new_devices_callback)
+    on_livestream_opening_callback_list.append(on_livestream_opened_callback)
 
     for appliance in appliances:
         appliance_id = appliance.appliance.applianceId
@@ -95,11 +98,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
         # Device state is refreshed whenever the SSE connection opens.
         on_livestream_opening_callback_list.append(coordinator.async_refresh)
 
+    async def _run_event_stream() -> None:
+        """Run the SSE event stream and mark disconnected when it terminates."""
+        try:
+            await client.start_event_stream(on_livestream_opening_callback_list)
+        finally:
+            cloud_status.set_sse_connected(False)
+
     sse_task = entry.async_create_background_task(
         hass,
-        client.start_event_stream(on_livestream_opening_callback_list),
+        _run_event_stream(),
         "electrolux event listener",
     )
+
+    hub_device = register_cloud_hub_device(hass, entry)
 
     entry.runtime_data = ElectroluxData(
         client=client,
@@ -107,6 +119,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
         coordinators=coordinators,
         sse_task=sse_task,
         on_livestream_opening_callback_list=on_livestream_opening_callback_list,
+        cloud_status=cloud_status,
+        hub_device_id=hub_device.id,
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

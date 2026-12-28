@@ -43,6 +43,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .cloud_device import build_cloud_entities
 from .coordinator import ElectroluxConfigEntry, ElectroluxDataUpdateCoordinator
 from .entity import ElectroluxBaseEntity
 from .entity_helper import async_setup_entities_helper
@@ -356,6 +357,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set binary sensor for Electrolux Integration."""
+    async_add_entities(build_cloud_entities(entry))
     await async_setup_entities_helper(
         hass, entry, async_add_entities, build_entities_for_appliance
     )

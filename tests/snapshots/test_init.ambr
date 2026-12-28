@@ -26,7 +26,7 @@
     'name_by_user': None,
     'serial_number': '22400095',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[ayran_fridge]
@@ -56,7 +56,7 @@
     'name_by_user': None,
     'serial_number': '20220412',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[cybele_vacuum]
@@ -86,7 +86,7 @@
     'name_by_user': None,
     'serial_number': '52400051',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[dish_washer]
@@ -116,7 +116,7 @@
     'name_by_user': None,
     'serial_number': '33109002',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[electrolux_ac]
@@ -146,7 +146,7 @@
     'name_by_user': None,
     'serial_number': '20220017',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[electrolux_air_purifier]
@@ -176,7 +176,7 @@
     'name_by_user': None,
     'serial_number': '24200001',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[electrolux_dam_ac]
@@ -206,7 +206,7 @@
     'name_by_user': None,
     'serial_number': '44709990',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[electrolux_dehumidifier]
@@ -236,7 +236,7 @@
     'name_by_user': None,
     'serial_number': '98802845',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[fenix_oven]
@@ -266,7 +266,7 @@
     'name_by_user': None,
     'serial_number': '43319382',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[fridge_with_filters]
@@ -296,7 +296,7 @@
     'name_by_user': None,
     'serial_number': '12375757',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[gordias_vacuum]
@@ -326,7 +326,7 @@
     'name_by_user': None,
     'serial_number': '33200020',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[hood]
@@ -356,7 +356,7 @@
     'name_by_user': None,
     'serial_number': '99010299',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[peacock_hob]
@@ -386,7 +386,7 @@
     'name_by_user': None,
     'serial_number': '99907833',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[purei9_vacuum]
@@ -416,7 +416,7 @@
     'name_by_user': None,
     'serial_number': '04300049',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[pux_oven]
@@ -446,7 +446,7 @@
     'name_by_user': None,
     'serial_number': '11112225',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[supex_structured_oven]
@@ -476,7 +476,7 @@
     'name_by_user': None,
     'serial_number': '27032025',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[tumble_dryer]
@@ -506,7 +506,7 @@
     'name_by_user': None,
     'serial_number': '74852244',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[washer_dryer]
@@ -536,7 +536,7 @@
     'name_by_user': None,
     'serial_number': '23300001',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---
 # name: test_all_appliances[washing_machine]
@@ -566,6 +566,6 @@
     'name_by_user': None,
     'serial_number': '22002306',
     'sw_version': None,
-    'via_device_id': None,
+    'via_device_id': <ANY>,
   })
 # ---

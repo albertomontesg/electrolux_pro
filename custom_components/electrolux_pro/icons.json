@@ -4,6 +4,13 @@
       "bottomoven_food_probe_state": {
         "default": "mdi:thermometer-probe"
       },
+      "cloud_api": {
+        "default": "mdi:cloud-check-outline",
+        "state": {
+          "off": "mdi:cloud-off-outline",
+          "on": "mdi:cloud-check-outline"
+        }
+      },
       "drawer_status": {
         "default": "mdi:file-cabinet"
       },
@@ -12,6 +19,13 @@
       },
       "hood_auto_switch_off_event": {
         "default": "mdi:power-sleep"
+      },
+      "sse_stream": {
+        "default": "mdi:broadcast-off",
+        "state": {
+          "off": "mdi:broadcast-off",
+          "on": "mdi:broadcast"
+        }
       },
       "upperoven_food_probe_state": {
         "default": "mdi:thermometer-probe"

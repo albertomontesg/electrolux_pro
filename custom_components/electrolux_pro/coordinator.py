@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .cloud_device import ElectroluxCloudStatus
 from .const import DOMAIN
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -35,8 +36,10 @@ class ElectroluxData:
     client: ApplianceClient
     appliances: list[ApplianceData]
     coordinators: dict[str, ElectroluxDataUpdateCoordinator]
-    sse_task: Task
+    sse_task: Task[Any]
     on_livestream_opening_callback_list: list[Callable[[], Awaitable[None]]]
+    cloud_status: ElectroluxCloudStatus
+    hub_device_id: str
 
 
 type ElectroluxConfigEntry = ConfigEntry[ElectroluxData]
@@ -100,8 +103,12 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
         except ValueError as exception:
             raise UpdateFailed(exception) from exception
         except ApplianceClientException as exception:
+            if hasattr(self.config_entry, "runtime_data") and self.config_entry.runtime_data is not None:
+                self.config_entry.runtime_data.cloud_status.set_api_connected(False)
             raise UpdateFailed(exception) from exception
         else:
+            if hasattr(self.config_entry, "runtime_data") and self.config_entry.runtime_data is not None:
+                self.config_entry.runtime_data.cloud_status.set_api_connected(True)
             self._log_connectivity_transition(appliance_state)
             return appliance_state
 

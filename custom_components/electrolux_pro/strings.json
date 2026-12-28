@@ -72,6 +72,9 @@
           "on": "[%key:component::electrolux_pro::entity::binary_sensor::food_probe_state::state::on%]"
         }
       },
+      "cloud_api": {
+        "name": "API"
+      },
       "connection_state": {
         "name": "Connection state"
       },
@@ -126,6 +129,9 @@
       },
       "hood_filter_charcoal_enabled": {
         "name": "Charcoal filter"
+      },
+      "sse_stream": {
+        "name": "Live stream"
       },
       "ui_lock_mode": {
         "name": "UI lock mode"
