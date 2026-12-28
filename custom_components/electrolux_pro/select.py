@@ -4,6 +4,7 @@ from abc import abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
+import re
 from typing import Any, Concatenate, override
 
 from electrolux_group_developer_sdk.client.appliances.appliance_data import (
@@ -399,6 +400,61 @@ CARE_PROGRAM_TO_HA_OPTION: dict[str, str] = {
 }
 
 
+def _normalize_option_key(value: str, strip_prefixes: tuple[str, ...] = ()) -> str:
+    """Normalize a vendor option string into lowercase snake_case, stripping prefixes."""
+    raw = value.strip()
+    upper = raw.upper()
+    for prefix in strip_prefixes:
+        if upper.startswith(prefix):
+            raw = raw[len(prefix) :]
+            break
+    normalized = re.sub(r"[^a-zA-Z0-9]+", "_", raw).strip("_").lower()
+    return normalized
+
+
+def _natural_sort_key(option: str) -> tuple[int, int, str]:
+    """Sort water hardness options naturally (step_0..step_10 before named levels)."""
+    match = re.match(r"^(?:step_)?(\d+)$", option)
+    if match:
+        return (0, int(match.group(1)), option)
+    order = {"soft": 1, "medium": 2, "hard": 3, "very_hard": 4}
+    return (1, order.get(option, 99), option)
+
+
+LANGUAGE_OPTION_TYPO_FIXES: dict[str, str] = {
+    "BRAZILIAN_PORTUGUES": "brazilian_portuguese",
+    "PORTUGUESE_BRAZIL": "brazilian_portuguese",
+    "UKRANIAN": "ukrainian",
+}
+
+
+def _normalize_language_option(value: str) -> str:
+    upper = value.strip().upper()
+    if upper in LANGUAGE_OPTION_TYPO_FIXES:
+        return LANGUAGE_OPTION_TYPO_FIXES[upper]
+    return _normalize_option_key(value)
+
+
+def _normalize_display_light_option(value: str) -> str:
+    return _normalize_option_key(value, ("DISPLAY_LIGHT_",))
+
+
+def _normalize_end_action_option(value: str) -> str:
+    return _normalize_option_key(value, ("END_ACTION_",))
+
+
+def _normalize_steam_level_option(value: str) -> str:
+    return _normalize_option_key(value, ("STEAM_",))
+
+
+def _normalize_water_hardness_option(value: str) -> str:
+    return _normalize_option_key(value, ("WATER_HARDNESS_",))
+
+
+def _normalize_generic_option(value: str) -> str:
+    return _normalize_option_key(value)
+
+
 @dataclass(frozen=True, kw_only=True)
 class ElectroluxSelectBaseDescription[T: ApplianceData, **P = []](
     SelectEntityDescription
@@ -407,11 +463,13 @@ class ElectroluxSelectBaseDescription[T: ApplianceData, **P = []](
 
     command_mapper_fn: Callable[Concatenate[str, T, P], dict[str, Any]]
     exists_fn: Callable[Concatenate[T, P], bool]
-    get_current_option: Callable[Concatenate[T, P], str]
+    get_current_option: Callable[Concatenate[T, P], str | None]
     get_supported_options: Callable[Concatenate[T, P], list[str]]
     remote_control_check_fn: Callable[Concatenate[T, P], bool]
     available_fn: Callable[Concatenate[T, P], bool]
     electrolux_ha_map: dict[str, str]
+    normalize_option_fn: Callable[[str], str] | None = None
+    sort_key_fn: Callable[[str], Any] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -688,6 +746,391 @@ SO_ELECTROLUX_SELECT: tuple[ElectroluxSubmoduleSelectDescription[SOAppliance], .
         ),
         electrolux_ha_map=OVEN_PROGRAM_TO_HA_OPTION,
     ),
+    ElectroluxSubmoduleSelectDescription[SOAppliance](
+        key="fast_heat_up",
+        translation_key="fast_heat_up",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance, submodule: (
+            appliance.get_cavity_fast_heat_up(submodule)
+        ),
+        get_supported_options=lambda appliance, submodule: (
+            appliance.get_cavity_fast_heat_up_options(submodule)
+        ),
+        remote_control_check_fn=lambda appliance, submodule: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance, submodule: (
+            appliance.get_fast_heat_up_command(submodule, option)
+        ),
+        exists_fn=lambda appliance, submodule: bool(
+            appliance.get_cavity_fast_heat_up_options(submodule)
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSubmoduleSelectDescription[SOAppliance](
+        key="target_duration_end_action",
+        translation_key="target_duration_end_action",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance, submodule: (
+            appliance.get_cavity_target_duration_end_action(submodule)
+        ),
+        get_supported_options=lambda appliance, submodule: (
+            appliance.get_cavity_target_duration_end_action_options(submodule)
+        ),
+        remote_control_check_fn=lambda appliance, submodule: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance, submodule: (
+            appliance.get_target_duration_end_action_command(submodule, option)
+        ),
+        exists_fn=lambda appliance, submodule: bool(
+            appliance.get_cavity_target_duration_end_action_options(submodule)
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_end_action_option,
+    ),
+    ElectroluxSubmoduleSelectDescription[SOAppliance](
+        key="target_food_probe_temperature_end_action",
+        translation_key="target_food_probe_temperature_end_action",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance, submodule: (
+            appliance.get_cavity_target_food_probe_temperature_end_action(submodule)
+        ),
+        get_supported_options=lambda appliance, submodule: (
+            appliance.get_cavity_target_food_probe_temperature_end_action_options(
+                submodule
+            )
+        ),
+        remote_control_check_fn=lambda appliance, submodule: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance, submodule: (
+            appliance.get_target_food_probe_temperature_end_action_command(
+                submodule, option
+            )
+        ),
+        exists_fn=lambda appliance, submodule: bool(
+            appliance.get_cavity_target_food_probe_temperature_end_action_options(
+                submodule
+            )
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_end_action_option,
+    ),
+)
+
+SO_ROOT_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[SOAppliance], ...] = (
+    ElectroluxSelectDescription[SOAppliance](
+        key="display_light",
+        translation_key="display_light",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_display_light(),
+        get_supported_options=lambda appliance: appliance.get_display_light_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: appliance.get_display_light_command(
+            option
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_display_light_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_display_light_option,
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="key_sound_tone",
+        translation_key="key_sound_tone",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_key_sound_tone(),
+        get_supported_options=lambda appliance: appliance.get_key_sound_tone_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_key_sound_tone_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_key_sound_tone_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="clock_style",
+        translation_key="clock_style",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_clock_style(),
+        get_supported_options=lambda appliance: appliance.get_clock_style_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: appliance.get_clock_style_command(
+            option
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_clock_style_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="language",
+        translation_key="language",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_language(),
+        get_supported_options=lambda appliance: appliance.get_language_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: appliance.get_language_command(
+            option
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_language_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_language_option,
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="local_time_automatic_mode",
+        translation_key="local_time_automatic_mode",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_local_time_automatic_mode(),
+        get_supported_options=lambda appliance: (
+            appliance.get_local_time_automatic_mode_options()
+        ),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_local_time_automatic_mode_command(option)
+        ),
+        exists_fn=lambda appliance: bool(
+            appliance.get_local_time_automatic_mode_options()
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="temperature_unit",
+        translation_key="temperature_unit",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_current_temperature_unit(),
+        get_supported_options=lambda appliance: (
+            appliance.get_temperature_unit_options()
+        ),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_temperature_unit_command(option)
+        ),
+        exists_fn=lambda appliance: (
+            appliance.is_temperature_unit_writable()
+            and bool(appliance.get_temperature_unit_options())
+        ),
+        electrolux_ha_map={"CELSIUS": "celsius", "FAHRENHEIT": "fahrenheit"},
+    ),
+    ElectroluxSelectDescription[SOAppliance](
+        key="water_hardness",
+        translation_key="water_hardness",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_water_hardness(),
+        get_supported_options=lambda appliance: appliance.get_water_hardness_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_water_hardness_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_water_hardness_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_water_hardness_option,
+        sort_key_fn=_natural_sort_key,
+    ),
+)
+
+TD_EXTENDED_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[TDAppliance], ...] = (
+    ElectroluxSelectDescription[TDAppliance](
+        key="dryness_level",
+        translation_key="dryness_level",
+        get_current_option=lambda appliance: appliance.get_dryness_level(),
+        get_supported_options=lambda appliance: appliance.get_dryness_level_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_dryness_level_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_dryness_level_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[TDAppliance](
+        key="humidity_target",
+        translation_key="humidity_target",
+        get_current_option=lambda appliance: appliance.get_humidity_target(),
+        get_supported_options=lambda appliance: appliance.get_humidity_target_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_humidity_target_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_humidity_target_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[TDAppliance](
+        key="steam_level",
+        translation_key="steam_level",
+        get_current_option=lambda appliance: appliance.get_steam_level(),
+        get_supported_options=lambda appliance: appliance.get_steam_level_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_steam_level_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_steam_level_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_steam_level_option,
+    ),
+    ElectroluxSelectDescription[TDAppliance](
+        key="end_of_cycle_sound",
+        translation_key="end_of_cycle_sound",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_end_of_cycle_sound(),
+        get_supported_options=lambda appliance: (
+            appliance.get_end_of_cycle_sound_options()
+        ),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_end_of_cycle_sound_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_end_of_cycle_sound_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[TDAppliance](
+        key="water_hardness",
+        translation_key="water_hardness",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_water_hardness(),
+        get_supported_options=lambda appliance: appliance.get_water_hardness_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_water_hardness_command(option)
+        ),
+        exists_fn=lambda appliance: (
+            appliance.is_capability_writable("waterHardness")
+            and bool(appliance.get_water_hardness_options())
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_water_hardness_option,
+        sort_key_fn=_natural_sort_key,
+    ),
+)
+
+DW_EXTENDED_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[DWAppliance], ...] = (
+    ElectroluxSelectDescription[DWAppliance](
+        key="display_light",
+        translation_key="display_light",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_display_light(),
+        get_supported_options=lambda appliance: appliance.get_display_light_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_display_light_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_display_light_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_display_light_option,
+    ),
+    ElectroluxSelectDescription[DWAppliance](
+        key="display_on_floor",
+        translation_key="display_on_floor",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_display_on_floor(),
+        get_supported_options=lambda appliance: (
+            appliance.get_display_on_floor_options()
+        ),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_display_on_floor_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_display_on_floor_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[DWAppliance](
+        key="end_of_cycle_sound",
+        translation_key="end_of_cycle_sound",
+        entity_category=EntityCategory.CONFIG,
+        get_current_option=lambda appliance: appliance.get_end_of_cycle_sound(),
+        get_supported_options=lambda appliance: (
+            appliance.get_end_of_cycle_sound_options()
+        ),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_end_of_cycle_sound_command(option)
+        ),
+        exists_fn=lambda appliance: bool(appliance.get_end_of_cycle_sound_options()),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_generic_option,
+    ),
+    ElectroluxSelectDescription[DWAppliance](
+        key="water_hardness",
+        translation_key="water_hardness",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        get_current_option=lambda appliance: appliance.get_water_hardness(),
+        get_supported_options=lambda appliance: appliance.get_water_hardness_options(),
+        remote_control_check_fn=lambda appliance: (
+            appliance.get_current_remote_control()
+            in (RC_ENABLED, RC_NOT_SAFETY_RELEVANT_ENABLED)
+        ),
+        command_mapper_fn=lambda option, appliance: (
+            appliance.get_set_water_hardness_command(option)
+        ),
+        exists_fn=lambda appliance: (
+            appliance.is_capability_writable("waterHardness")
+            and bool(appliance.get_water_hardness_options())
+        ),
+        electrolux_ha_map={},
+        normalize_option_fn=_normalize_water_hardness_option,
+        sort_key_fn=_natural_sort_key,
+    ),
 )
 
 
@@ -761,7 +1204,26 @@ def build_entities_for_appliance(
             )
             for cavity in appliance_data.get_supported_cavities()
             for description in SO_ELECTROLUX_SELECT
-            if appliance_data.is_cavity_feature_supported(cavity, PROGRAM)
+            if description.exists_fn(appliance_data, cavity)
+        )
+        entities.extend(
+            ElectroluxSelectEntity(appliance_data, coordinator, description)
+            for description in SO_ROOT_ELECTROLUX_SELECT
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(appliance_data, TDAppliance):
+        entities.extend(
+            ElectroluxSelectEntity(appliance_data, coordinator, description)
+            for description in TD_EXTENDED_ELECTROLUX_SELECT
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(appliance_data, DWAppliance):
+        entities.extend(
+            ElectroluxSelectEntity(appliance_data, coordinator, description)
+            for description in DW_EXTENDED_ELECTROLUX_SELECT
+            if description.exists_fn(appliance_data)
         )
 
     if isinstance(appliance_data, DHAppliance):
@@ -809,7 +1271,9 @@ class ElectroluxBaseSelect[T: ApplianceData, **P](
 
         for electrolux_option in supported_electrolux_options:
             ha_option = description.electrolux_ha_map.get(electrolux_option)
-            if ha_option is not None:
+            if ha_option is None and description.normalize_option_fn is not None:
+                ha_option = description.normalize_option_fn(electrolux_option)
+            if ha_option:
                 if ha_option in already_seen_options:
                     read_only_options.add(ha_option)
                 already_seen_options.add(ha_option)
@@ -825,7 +1289,10 @@ class ElectroluxBaseSelect[T: ApplianceData, **P](
         }
 
         options_list = list(already_seen_options)
-        options_list.sort()
+        if description.sort_key_fn is not None:
+            options_list.sort(key=description.sort_key_fn)
+        else:
+            options_list.sort()
 
         self._attr_options = options_list
 

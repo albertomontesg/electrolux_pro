@@ -55,8 +55,10 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     EntityCategory,
     UnitOfDensity,
+    UnitOfMass,
     UnitOfRatio,
     UnitOfTemperature,
     UnitOfTime,
@@ -108,8 +110,9 @@ class ElectroluxSensorDescription[T: ApplianceData](SensorEntityDescription):
 class ElectroluxEnumSensorDescription[T: ApplianceData](ElectroluxSensorDescription[T]):
     """Custom sensor description for Electrolux sensors."""
 
-    feature_name: str
-    known_values: set[str]
+    feature_name: str = ""
+    known_values: set[str] | None = None
+    options_fn: Callable[[T], list[str]] | None = None
     device_class = SensorDeviceClass.ENUM
 
 
@@ -127,8 +130,9 @@ class ElectroluxSubmoduleEnumSensorDescription[T: ApplianceData](
 ):
     """Custom sensor description for Electrolux appliance submodule sensors."""
 
-    feature_name: str
-    known_values: set[str]
+    feature_name: str = ""
+    known_values: set[str] | None = None
+    options_fn: Callable[[T, str], list[str]] | None = None
     device_class = SensorDeviceClass.ENUM
 
 
@@ -340,12 +344,62 @@ def get_structured_oven_time_left(appliance: SOAppliance, cavity: str) -> float 
 
 STRUCTURED_OVEN_ELECTROLUX_SENSORS: tuple[
     ElectroluxSensorDescription[SOAppliance], ...
-] = (_get_remote_control_description(),)
+] = (
+    _get_remote_control_description(),
+    ElectroluxEnumSensorDescription[SOAppliance](
+        key="temperature_unit",
+        translation_key="temperature_unit",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            not appliance.is_temperature_unit_writable()
+            and (
+                appliance.is_capability_present("temperatureRepresentation")
+                or appliance.get_reported_value("temperatureRepresentation")
+                is not None
+            )
+        ),
+        value_fn=lambda appliance: appliance.get_current_temperature_unit(),
+        known_values={"celsius", "fahrenheit"},
+    ),
+)
 
 STRUCTURED_OVEN_CAVITY_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleSensorDescription[SOAppliance], ...
 ] = (
     _get_appliance_state_submodule_description(),
+    ElectroluxSubmoduleEnumSensorDescription[SOAppliance](
+        key="water_tank_level",
+        translation_key="water_tank_level",
+        device_class=SensorDeviceClass.ENUM,
+        exists_fn=lambda appliance, cavity: (
+            appliance.is_capability_present(cavity, "waterTankLevel")
+            or appliance.get_cavity_water_tank_level(cavity) is not None
+        ),
+        value_fn=lambda appliance, cavity: appliance.get_cavity_water_tank_level(
+            cavity
+        ),
+        options_fn=lambda appliance, cavity: appliance.get_capability_values(
+            cavity, "waterTankLevel", exclude_sentinels=True
+        ),
+        known_values={"empty", "full", "half_full", "low", "not_ok", "ok", "steam_tank_empty"},
+    ),
+    ElectroluxSubmoduleEnumSensorDescription[SOAppliance](
+        key="process_phase",
+        translation_key="process_phase",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance, cavity: (
+            appliance.is_capability_present(cavity, "processPhase")
+            or appliance.get_cavity_process_phase(cavity) is not None
+        ),
+        value_fn=lambda appliance, cavity: appliance.get_cavity_process_phase(cavity),
+        options_fn=lambda appliance, cavity: appliance.get_capability_values(
+            cavity, "processPhase", exclude_sentinels=True
+        ),
+    ),
     ElectroluxSubmoduleSensorDescription(
         key="start_at",
         translation_key="start_at",
@@ -527,6 +581,288 @@ CARE_ELECTROLUX_SENSORS: tuple[
         suggested_unit_of_measurement=UnitOfTime.HOURS,
         exists_fn=lambda appliance: appliance.is_feature_supported(TIME_TO_END),
         value_fn=get_care_appliance_time_left,
+    ),
+)
+
+GENERAL_NETWORK_DIAGNOSTIC_SENSORS: tuple[
+    ElectroluxEnumSensorDescription[ApplianceData], ...
+] = (
+    ElectroluxEnumSensorDescription[ApplianceData](
+        key="wifi_signal_quality",
+        translation_key="wifi_signal_quality",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("networkInterface", "linkQualityIndicator")
+            or appliance.wifi_signal_quality is not None
+        ),
+        value_fn=lambda appliance: appliance.wifi_signal_quality,
+        options_fn=lambda appliance: appliance.get_capability_values(
+            "networkInterface", "linkQualityIndicator", exclude_sentinels=True
+        ),
+        known_values={"excellent", "good", "poor", "very_good", "very_poor"},
+    ),
+    ElectroluxEnumSensorDescription[ApplianceData](
+        key="ota_state",
+        translation_key="ota_state",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("networkInterface", "otaState")
+            or appliance.ota_state is not None
+        ),
+        value_fn=lambda appliance: appliance.ota_state,
+        options_fn=lambda appliance: appliance.get_capability_values(
+            "networkInterface", "otaState", exclude_sentinels=True
+        ),
+    ),
+)
+
+DRYER_EXTENDED_ELECTROLUX_SENSORS: tuple[
+    ElectroluxSensorDescription[TDAppliance], ...
+] = (
+    ElectroluxSensorDescription[TDAppliance](
+        key="total_cycles",
+        translation_key="total_cycles",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement="cycles",
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("totalCycleCounter")
+            or appliance.get_total_cycles() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_total_cycles(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="total_working_time",
+        translation_key="total_working_time",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("applianceTotalWorkingTime")
+            or appliance.get_total_working_time() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_total_working_time(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="total_steam_cycles",
+        translation_key="total_steam_cycles",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement="cycles",
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("totalSteamCycleCounter")
+            or appliance.get_total_steam_cycles() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_total_steam_cycles(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="load_weight",
+        translation_key="load_weight",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("fcOptisenseLoadWeight")
+            or appliance.get_load_weight() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_load_weight(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="measured_load_weight",
+        translation_key="measured_load_weight",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("measuredLoadWeight")
+            or appliance.get_measured_load_weight() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_measured_load_weight(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="nominal_load_weight",
+        translation_key="nominal_load_weight",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dryingNominalLoadWeight")
+            or appliance.get_nominal_load_weight() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_nominal_load_weight(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="dwyw_wash_load_moisture",
+        translation_key="dwyw_wash_load_moisture",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.MOISTURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dwywDataToDryer", "wmLoadMoisture")
+            or appliance.get_dwyw_wash_load_moisture() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_dwyw_wash_load_moisture(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="dwyw_wash_load_weight",
+        translation_key="dwyw_wash_load_weight",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dwywDataToDryer", "wmLoadWeight")
+            or appliance.get_dwyw_wash_load_weight() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_dwyw_wash_load_weight(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="dwyw_estimated_drying_time",
+        translation_key="dwyw_estimated_drying_time",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dwywDataToDryer", "tdCloudTte")
+            or appliance.get_dwyw_estimated_drying_time() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_dwyw_estimated_drying_time(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="eco_level",
+        translation_key="eco_level",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("fCMiscellaneousState", "ecoLevel")
+            or appliance.get_reported_value("fCMiscellaneousState", "ecoLevel")
+            is not None
+        ),
+        value_fn=lambda appliance: appliance.get_eco_level(),
+    ),
+    ElectroluxSensorDescription[TDAppliance](
+        key="minimum_finish_in",
+        translation_key="minimum_finish_in",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("minFinishInTime")
+            or appliance.get_minimum_finish_in() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_minimum_finish_in(),
+    ),
+    ElectroluxEnumSensorDescription[TDAppliance](
+        key="language",
+        translation_key="language",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("language")
+            or appliance.get_language() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_language(),
+        options_fn=lambda appliance: appliance.get_language_options(),
+    ),
+)
+
+DISHWASHER_EXTENDED_ELECTROLUX_SENSORS: tuple[
+    ElectroluxSensorDescription[DWAppliance], ...
+] = (
+    ElectroluxSensorDescription[DWAppliance](
+        key="total_cycles",
+        translation_key="total_cycles",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement="cycles",
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("totalCycleCounter")
+            or appliance.get_total_cycles() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_total_cycles(),
+    ),
+    ElectroluxSensorDescription[DWAppliance](
+        key="eco_score",
+        translation_key="eco_score",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("userSelections", "ecoScore")
+            or appliance.get_eco_score() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_eco_score(),
+    ),
+    ElectroluxSensorDescription[DWAppliance](
+        key="energy_score",
+        translation_key="energy_score",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("userSelections", "energyScore")
+            or appliance.get_energy_score() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_energy_score(),
+    ),
+    ElectroluxSensorDescription[DWAppliance](
+        key="water_score",
+        translation_key="water_score",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        state_class=SensorStateClass.MEASUREMENT,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("userSelections", "waterScore")
+            or appliance.get_water_score() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_water_score(),
+    ),
+    ElectroluxEnumSensorDescription[DWAppliance](
+        key="soil_level",
+        translation_key="soil_level",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("condTwoSoil")
+            or appliance.get_soil_level() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_soil_level(),
+        options_fn=lambda appliance: appliance.get_capability_values(
+            "condTwoSoil", exclude_sentinels=True
+        ),
+    ),
+    ElectroluxSensorDescription[DWAppliance](
+        key="maintenance_1_threshold",
+        translation_key="maintenance_1_threshold",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present(
+                "applianceCareAndMaintenance0", "1", "threshold"
+            )
+            or appliance.get_maintenance_1_threshold() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_maintenance_1_threshold(),
     ),
 )
 
@@ -741,6 +1077,27 @@ def build_entities_for_appliance(
             if description.exists_fn(appliance_data)
         )
 
+    if isinstance(appliance_data, TDAppliance):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in DRYER_EXTENDED_ELECTROLUX_SENSORS
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(appliance_data, DWAppliance):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in DISHWASHER_EXTENDED_ELECTROLUX_SENSORS
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(appliance_data, (SOAppliance, TDAppliance, DWAppliance)):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in GENERAL_NETWORK_DIAGNOSTIC_SENSORS
+            if description.exists_fn(appliance_data)
+        )
+
     if isinstance(appliance_data, CRAppliance):
         cavities = appliance_data.get_supported_cavities()
 
@@ -852,18 +1209,32 @@ class ElectroluxSensor[T: ApplianceData](ElectroluxBaseSensor[T]):
         self.entity_description = description
 
         if isinstance(description, ElectroluxEnumSensorDescription):
-            options = appliance_data.get_feature_state_string_options(
-                description.feature_name
-            )
-            snake_case_options = [
-                snake_case_option
-                for option in options
-                if (snake_case_option := convert_to_snake_case(option))
-                in description.known_values
-            ]
+            if description.options_fn is not None:
+                options = description.options_fn(appliance_data)
+            elif description.feature_name:
+                options = appliance_data.get_feature_state_string_options(
+                    description.feature_name
+                )
+            else:
+                options = []
+            if description.known_values:
+                snake_case_options = [
+                    snake_case_option
+                    for option in options
+                    if (snake_case_option := convert_to_snake_case(option))
+                    in description.known_values
+                ]
+                if not snake_case_options:
+                    snake_case_options = sorted(description.known_values)
+            else:
+                snake_case_options = sorted(
+                    {convert_to_snake_case(option) for option in options if option}
+                )
 
             if len(snake_case_options) > 0:
                 self._attr_options = snake_case_options
+            else:
+                self._attr_options = None
 
     @override
     def _get_value(self) -> StateType | datetime:
@@ -879,6 +1250,12 @@ class ElectroluxSensor[T: ApplianceData](ElectroluxBaseSensor[T]):
                     self.entity_description.key,
                     value,
                 )
+            if value:
+                options = list(getattr(self, "_attr_options", None) or [])
+                if value not in options:
+                    options.append(value)
+                    self._attr_options = options
+                    self.__dict__.pop("options", None)
 
         return value
 
@@ -950,18 +1327,32 @@ class ElectroluxSubmoduleSensor[T: ApplianceData](ElectroluxBaseSubmoduleSensor[
         self.entity_description = description
 
         if isinstance(description, ElectroluxSubmoduleEnumSensorDescription):
-            options = _get_submodule_options(
-                submodule, description.feature_name, appliance_data
-            )
-            snake_case_options = [
-                snake_case_option
-                for option in options
-                if (snake_case_option := convert_to_snake_case(option))
-                in description.known_values
-            ]
+            if description.options_fn is not None:
+                options = description.options_fn(appliance_data, submodule)
+            elif description.feature_name:
+                options = _get_submodule_options(
+                    submodule, description.feature_name, appliance_data
+                )
+            else:
+                options = []
+            if description.known_values:
+                snake_case_options = [
+                    snake_case_option
+                    for option in options
+                    if (snake_case_option := convert_to_snake_case(option))
+                    in description.known_values
+                ]
+                if not snake_case_options:
+                    snake_case_options = sorted(description.known_values)
+            else:
+                snake_case_options = sorted(
+                    {convert_to_snake_case(option) for option in options if option}
+                )
 
             if len(snake_case_options) > 0:
                 self._attr_options = snake_case_options
+            else:
+                self._attr_options = None
 
     @override
     def _get_value(self) -> StateType | datetime:
@@ -979,6 +1370,12 @@ class ElectroluxSubmoduleSensor[T: ApplianceData](ElectroluxBaseSubmoduleSensor[
                     entity_key,
                     value,
                 )
+            if value:
+                options = list(getattr(self, "_attr_options", None) or [])
+                if value not in options:
+                    options.append(value)
+                    self._attr_options = options
+                    self.__dict__.pop("options", None)
 
         return value
 

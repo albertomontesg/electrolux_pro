@@ -321,6 +321,9 @@
       }
     },
     "select": {
+      "bottomoven_fast_heat_up": {
+        "name": "Lower cavity fast heat-up"
+      },
       "bottomoven_oven_program": {
         "name": "Lower cavity program",
         "state": {
@@ -438,6 +441,12 @@
           "yoghurt": "[%key:component::electrolux_pro::entity::select::oven_program::state::yoghurt%]"
         }
       },
+      "bottomoven_target_duration_end_action": {
+        "name": "Lower cavity duration end action"
+      },
+      "bottomoven_target_food_probe_temperature_end_action": {
+        "name": "Lower cavity food probe end action"
+      },
       "care_program": {
         "name": "Program",
         "state": {
@@ -545,6 +554,9 @@
           "workwear": "Workwear"
         }
       },
+      "clock_style": {
+        "name": "Clock style"
+      },
       "dehumidifier_fan_speed": {
         "name": "Fan speed",
         "state": {
@@ -555,6 +567,18 @@
           "quiet": "Quiet",
           "turbo": "Turbo"
         }
+      },
+      "display_light": {
+        "name": "Display light"
+      },
+      "display_on_floor": {
+        "name": "Display on floor"
+      },
+      "dryness_level": {
+        "name": "Dryness level"
+      },
+      "end_of_cycle_sound": {
+        "name": "End of cycle sound"
       },
       "hood_fan_speed": {
         "name": "Fan level",
@@ -575,6 +599,27 @@
           "auto": "[%key:common::state::auto%]",
           "manual": "[%key:common::state::manual%]"
         }
+      },
+      "humidity_target": {
+        "name": "Humidity target"
+      },
+      "key_sound_tone": {
+        "name": "Key sound tone",
+        "state": {
+          "click": "Click",
+          "none": "None",
+          "beep": "Beep"
+        }
+      },
+      "language": {
+        "name": "Language",
+        "state": {
+          "brazilian_portuguese": "Brazilian Portuguese",
+          "ukrainian": "Ukrainian"
+        }
+      },
+      "local_time_automatic_mode": {
+        "name": "Automatic local time"
       },
       "oven_program": {
         "name": "Program",
@@ -713,6 +758,9 @@
           "1600_rpm": "1600 RPM"
         }
       },
+      "steam_level": {
+        "name": "Steam level"
+      },
       "temperature": {
         "name": "Temperature",
         "state": {
@@ -724,6 +772,16 @@
           "95_celsius": "95° Celsius",
           "cold": "Cold"
         }
+      },
+      "temperature_unit": {
+        "name": "Temperature unit",
+        "state": {
+          "celsius": "Celsius",
+          "fahrenheit": "Fahrenheit"
+        }
+      },
+      "upperoven_fast_heat_up": {
+        "name": "Upper cavity fast heat-up"
       },
       "upperoven_oven_program": {
         "name": "Upper cavity program",
@@ -841,6 +899,32 @@
           "water_bath": "[%key:component::electrolux_pro::entity::select::oven_program::state::water_bath%]",
           "yoghurt": "[%key:component::electrolux_pro::entity::select::oven_program::state::yoghurt%]"
         }
+      },
+      "upperoven_target_duration_end_action": {
+        "name": "Upper cavity duration end action"
+      },
+      "upperoven_target_food_probe_temperature_end_action": {
+        "name": "Upper cavity food probe end action"
+      },
+      "water_hardness": {
+        "name": "Water hardness",
+        "state": {
+          "step_0": "Level 0",
+          "step_1": "Level 1",
+          "step_2": "Level 2",
+          "step_3": "Level 3",
+          "step_4": "Level 4",
+          "step_5": "Level 5",
+          "step_6": "Level 6",
+          "step_7": "Level 7",
+          "step_8": "Level 8",
+          "step_9": "Level 9",
+          "step_10": "Level 10",
+          "soft": "Soft",
+          "medium": "Medium",
+          "hard": "Hard",
+          "very_hard": "Very hard"
+        }
       }
     },
     "sensor": {
@@ -876,6 +960,9 @@
       "bottomoven_food_probe_temperature": {
         "name": "Lower food probe temperature"
       },
+      "bottomoven_process_phase": {
+        "name": "Lower cavity process phase"
+      },
       "bottomoven_running_time": {
         "name": "Lower cavity running time"
       },
@@ -884,6 +971,18 @@
       },
       "bottomoven_time_left": {
         "name": "Lower cavity time left"
+      },
+      "bottomoven_water_tank_level": {
+        "name": "Lower cavity water tank level",
+        "state": {
+          "empty": "Empty",
+          "full": "Full",
+          "half_full": "Half full",
+          "low": "Low",
+          "not_ok": "Not OK",
+          "ok": "OK",
+          "steam_tank_empty": "Steam tank empty"
+        }
       },
       "cycle_phase": {
         "name": "Cycle phase",
@@ -908,8 +1007,26 @@
       "display_temperature": {
         "name": "Current temperature"
       },
+      "dwyw_estimated_drying_time": {
+        "name": "DWYW estimated drying time"
+      },
+      "dwyw_wash_load_moisture": {
+        "name": "DWYW wash load moisture"
+      },
+      "dwyw_wash_load_weight": {
+        "name": "DWYW wash load weight"
+      },
+      "eco_level": {
+        "name": "Eco level"
+      },
+      "eco_score": {
+        "name": "Eco score"
+      },
       "end_at": {
         "name": "End at"
+      },
+      "energy_score": {
+        "name": "Energy score"
       },
       "extracavity_appliance_state": {
         "name": "Extra cavity appliance state",
@@ -1033,6 +1150,27 @@
       "icemaker_target_temperature": {
         "name": "Ice maker target temperature"
       },
+      "language": {
+        "name": "Language"
+      },
+      "load_weight": {
+        "name": "Load weight"
+      },
+      "maintenance_1_threshold": {
+        "name": "Maintenance threshold"
+      },
+      "measured_load_weight": {
+        "name": "Measured load weight"
+      },
+      "minimum_finish_in": {
+        "name": "Minimum finish in"
+      },
+      "nominal_load_weight": {
+        "name": "Nominal load weight"
+      },
+      "ota_state": {
+        "name": "OTA state"
+      },
       "remote_control": {
         "name": "Remote control",
         "state": {
@@ -1045,11 +1183,30 @@
       "running_time": {
         "name": "Running time"
       },
+      "soil_level": {
+        "name": "Soil level"
+      },
       "start_at": {
         "name": "Start at"
       },
+      "temperature_unit": {
+        "name": "Temperature unit",
+        "state": {
+          "celsius": "Celsius",
+          "fahrenheit": "Fahrenheit"
+        }
+      },
       "time_left": {
         "name": "Time left"
+      },
+      "total_cycles": {
+        "name": "Total cycles"
+      },
+      "total_steam_cycles": {
+        "name": "Total steam cycles"
+      },
+      "total_working_time": {
+        "name": "Total working time"
       },
       "upperoven_appliance_state": {
         "name": "Upper cavity appliance state",
@@ -1070,6 +1227,9 @@
       "upperoven_food_probe_temperature": {
         "name": "Upper food probe temperature"
       },
+      "upperoven_process_phase": {
+        "name": "Upper cavity process phase"
+      },
       "upperoven_running_time": {
         "name": "Upper cavity running time"
       },
@@ -1078,6 +1238,31 @@
       },
       "upperoven_time_left": {
         "name": "Upper cavity time left"
+      },
+      "upperoven_water_tank_level": {
+        "name": "Upper cavity water tank level",
+        "state": {
+          "empty": "Empty",
+          "full": "Full",
+          "half_full": "Half full",
+          "low": "Low",
+          "not_ok": "Not OK",
+          "ok": "OK",
+          "steam_tank_empty": "Steam tank empty"
+        }
+      },
+      "water_score": {
+        "name": "Water score"
+      },
+      "wifi_signal_quality": {
+        "name": "Wi-Fi signal quality",
+        "state": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "poor": "Poor",
+          "very_good": "Very good",
+          "very_poor": "Very poor"
+        }
       }
     },
     "switch": {

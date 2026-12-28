@@ -26,6 +26,7 @@ def override_platforms() -> Generator[None]:
 
 
 @pytest.mark.usefixtures("appliances")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_select(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -506,3 +507,219 @@ async def test_select_command_uses_coordinator_error_handling(
             blocking=True,
         )
     assert exc_info.value.translation_key == "command_validation_failed"
+
+
+@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_so_extended_selects_and_water_hardness_sort(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test extended SO selects including sorted water_hardness and typo-fixed language."""
+    appliance_id = get_appliance_id("supex_structured_oven")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities.update(
+        {
+            "displayLight": {
+                "access": "readwrite",
+                "values": {"DISPLAY_LIGHT_1": {}, "DISPLAY_LIGHT_5": {}},
+            },
+            "keySoundTone": {
+                "access": "readwrite",
+                "values": {"NONE": {}, "CLICK": {}},
+            },
+            "clockStyle": {
+                "access": "readwrite",
+                "values": {"DIGITAL": {}, "ANALOG": {}},
+            },
+            "language": {
+                "access": "readwrite",
+                "values": {
+                    "ENGLISH": {},
+                    "BRAZILIAN_PORTUGUES": {},
+                    "UKRANIAN": {},
+                },
+            },
+            "localTimeAutomaticMode": {
+                "access": "readwrite",
+                "values": {"ON": {}, "OFF": {}},
+            },
+            "temperatureRepresentation": {
+                "access": "readwrite",
+                "values": {"CELSIUS": {}, "FAHRENHEIT": {}},
+            },
+            "waterHardness": {
+                "access": "readwrite",
+                "values": {"STEP_10": {}, "STEP_2": {}, "STEP_1": {}, "HARD": {}},
+            },
+        }
+    )
+    app_data.details.capabilities["upperOven"]["fastHeatUpFeature"] = {
+        "access": "readwrite",
+        "values": {"ON": {}, "OFF": {}},
+    }
+    app_data.details.capabilities["upperOven"]["targetDurationEndAction"] = {
+        "access": "readwrite",
+        "values": {"END_ACTION_STOP": {}, "END_ACTION_KEEP_WARM": {}},
+    }
+    app_data.details.capabilities["upperOven"][
+        "targetFoodProbeTemperatureEndAction"
+    ] = {
+        "access": "readwrite",
+        "values": {"END_ACTION_STOP": {}, "END_ACTION_ALARM": {}},
+    }
+
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"].update(
+        {
+            "remoteControl": "ENABLED",
+            "displayLight": "DISPLAY_LIGHT_5",
+            "keySoundTone": "NONE",
+            "clockStyle": "DIGITAL",
+            "language": "UKRANIAN",
+            "localTimeAutomaticMode": "ON",
+            "temperatureRepresentation": "CELSIUS",
+            "waterHardness": "STEP_2",
+        }
+    )
+    state.properties["reported"]["upperOven"].update(
+        {
+            "fastHeatUpFeature": "ON",
+            "targetDurationEndAction": "END_ACTION_STOP",
+            "targetFoodProbeTemperatureEndAction": "END_ACTION_ALARM",
+        }
+    )
+
+    await setup_integration(hass, mock_config_entry)
+
+    assert hass.states.get("select.supex_oven_display_light").state == "5"
+    assert hass.states.get("select.supex_oven_key_sound_tone").state == "none"
+    assert hass.states.get("select.supex_oven_language").state == "ukrainian"
+    assert "brazilian_portuguese" in hass.states.get("select.supex_oven_language").attributes["options"]
+    wh = hass.states.get("select.supex_oven_water_hardness")
+    assert wh.attributes["options"] == ["step_1", "step_2", "step_10", "hard"]
+    assert hass.states.get("select.supex_oven_upper_cavity_fast_heat_up").state == "on"
+    assert hass.states.get("select.supex_oven_upper_cavity_duration_end_action").state == "stop"
+
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        "select_option",
+        {ATTR_ENTITY_ID: "select.supex_oven_display_light", "option": "1"},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(
+        appliance_id, {"displayLight": "DISPLAY_LIGHT_1"}
+    )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["tumble_dryer"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_td_extended_selects(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test TD dryness_level, humidity_target, steam_level, end_of_cycle_sound, water_hardness."""
+    appliance_id = get_appliance_id("tumble_dryer")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities["userSelections/drynessValue"] = {
+        "access": "readwrite",
+        "values": {"EXTRA_DRY": {}, "CUPBOARD_DRY": {}},
+    }
+    app_data.details.capabilities["userSelections/humidityTarget"] = {
+        "access": "readwrite",
+        "values": {"IRON": {}, "CUPBOARD": {}},
+    }
+    app_data.details.capabilities["userSelections/steamValue"] = {
+        "access": "readwrite",
+        "values": {"STEAM_OFF": {}, "STEAM_HIGH": {}},
+    }
+    app_data.details.capabilities["endOfCycleSound"] = {
+        "access": "readwrite",
+        "values": {"ON": {}, "OFF": {}},
+    }
+
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"]["remoteControl"] = "ENABLED"
+    state.properties["reported"]["endOfCycleSound"] = "ON"
+    state.properties["reported"]["userSelections"].update(
+        {
+            "drynessValue": "EXTRA_DRY",
+            "humidityTarget": "CUPBOARD",
+            "steamValue": "STEAM_HIGH",
+        }
+    )
+
+    await setup_integration(hass, mock_config_entry)
+
+    assert hass.states.get("select.dryer_dryness_level").state == "extra_dry"
+    assert hass.states.get("select.dryer_humidity_target").state == "cupboard"
+    assert hass.states.get("select.dryer_steam_level").state == "high"
+    assert hass.states.get("select.dryer_end_of_cycle_sound").state == "on"
+
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        "select_option",
+        {ATTR_ENTITY_ID: "select.dryer_steam_level", "option": "off"},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(
+        appliance_id, {"userSelections": {"steamValue": "STEAM_OFF"}}
+    )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["dish_washer"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_dw_extended_selects(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test DW display_light, display_on_floor, end_of_cycle_sound, water_hardness."""
+    appliance_id = get_appliance_id("dish_washer")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities.update(
+        {
+            "displayLight": {
+                "access": "readwrite",
+                "values": {"DISPLAY_LIGHT_1": {}, "DISPLAY_LIGHT_3": {}},
+            },
+            "displayOnFloor": {
+                "access": "readwrite",
+                "values": {"ON": {}, "OFF": {}},
+            },
+            "endOfCycleSound": {
+                "access": "readwrite",
+                "values": {"ON": {}, "OFF": {}},
+            },
+        }
+    )
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"].update(
+        {
+            "remoteControl": "ENABLED",
+            "displayLight": "DISPLAY_LIGHT_3",
+            "displayOnFloor": "ON",
+            "endOfCycleSound": "OFF",
+        }
+    )
+
+    await setup_integration(hass, mock_config_entry)
+
+    assert hass.states.get("select.dish_washer_display_light").state == "3"
+    assert hass.states.get("select.dish_washer_display_on_floor").state == "on"
+    assert hass.states.get("select.dish_washer_end_of_cycle_sound").state == "off"
+
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        "select_option",
+        {ATTR_ENTITY_ID: "select.dish_washer_display_on_floor", "option": "off"},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(
+        appliance_id, {"displayOnFloor": "OFF"}
+    )

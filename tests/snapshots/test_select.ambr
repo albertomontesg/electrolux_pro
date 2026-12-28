@@ -127,6 +127,197 @@
     'state': 'high',
   })
 # ---
+# name: test_select[select.dish_washer_display_light-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '7',
+        '8',
+        '9',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dish_washer_display_light',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Display light',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Display light',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'display_light',
+    'unique_id': '911438421_03:33109002-443E07338CF5_display_light',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dish_washer_display_light-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dish Washer Display light',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '7',
+        '8',
+        '9',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dish_washer_display_light',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '8',
+  })
+# ---
+# name: test_select[select.dish_washer_display_on_floor-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'green',
+        'off',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dish_washer_display_on_floor',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Display on floor',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Display on floor',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'display_on_floor',
+    'unique_id': '911438421_03:33109002-443E07338CF5_display_on_floor',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dish_washer_display_on_floor-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dish Washer Display on floor',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'green',
+        'off',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dish_washer_display_on_floor',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'green',
+  })
+# ---
+# name: test_select[select.dish_washer_end_of_cycle_sound-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_sound',
+        'short_sound',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dish_washer_end_of_cycle_sound',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'End of cycle sound',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'End of cycle sound',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'end_of_cycle_sound',
+    'unique_id': '911438421_03:33109002-443E07338CF5_end_of_cycle_sound',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dish_washer_end_of_cycle_sound-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dish Washer End of cycle sound',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_sound',
+        'short_sound',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dish_washer_end_of_cycle_sound',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'no_sound',
+  })
+# ---
 # name: test_select[select.dish_washer_program-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -196,6 +387,262 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'dish_normal',
+  })
+# ---
+# name: test_select[select.dish_washer_water_hardness-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'step_4',
+        'step_5',
+        'step_6',
+        'step_7',
+        'step_8',
+        'step_9',
+        'step_10',
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dish_washer_water_hardness',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Water hardness',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Water hardness',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'water_hardness',
+    'unique_id': '911438421_03:33109002-443E07338CF5_water_hardness',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dish_washer_water_hardness-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dish Washer Water hardness',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'step_4',
+        'step_5',
+        'step_6',
+        'step_7',
+        'step_8',
+        'step_9',
+        'step_10',
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dish_washer_water_hardness',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'step_9',
+  })
+# ---
+# name: test_select[select.dryer_dryness_level-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'maximum',
+        'medium',
+        'minimum',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.dryer_dryness_level',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Dryness level',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Dryness level',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'dryness_level',
+    'unique_id': '999120000_00:74852244-443E0704101F_dryness_level',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dryer_dryness_level-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dryer Dryness level',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'maximum',
+        'medium',
+        'minimum',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dryer_dryness_level',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_select[select.dryer_end_of_cycle_sound-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_sound',
+        'short_sound',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dryer_end_of_cycle_sound',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'End of cycle sound',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'End of cycle sound',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'end_of_cycle_sound',
+    'unique_id': '999120000_00:74852244-443E0704101F_end_of_cycle_sound',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dryer_end_of_cycle_sound-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dryer End of cycle sound',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_sound',
+        'short_sound',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dryer_end_of_cycle_sound',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_select[select.dryer_humidity_target-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'cupboard',
+        'extra',
+        'iron',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.dryer_humidity_target',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Humidity target',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Humidity target',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'humidity_target',
+    'unique_id': '999120000_00:74852244-443E0704101F_humidity_target',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dryer_humidity_target-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dryer Humidity target',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'cupboard',
+        'extra',
+        'iron',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dryer_humidity_target',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
   })
 # ---
 # name: test_select[select.dryer_program-entry]
@@ -275,6 +722,67 @@
     }),
     'context': <ANY>,
     'entity_id': 'select.dryer_program',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_select[select.dryer_water_hardness-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.dryer_water_hardness',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Water hardness',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Water hardness',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'water_hardness',
+    'unique_id': '999120000_00:74852244-443E0704101F_water_hardness',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.dryer_water_hardness-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dryer Water hardness',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.dryer_water_hardness',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -605,6 +1113,596 @@
     'state': 'true_fan',
   })
 # ---
+# name: test_select[select.supex_oven_automatic_local_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'automatic',
+        'manual',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_automatic_local_time',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Automatic local time',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Automatic local time',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'local_time_automatic_mode',
+    'unique_id': '944035064_00:27032025-443E073D97B2_local_time_automatic_mode',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_automatic_local_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Automatic local time',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'automatic',
+        'manual',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_automatic_local_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'manual',
+  })
+# ---
+# name: test_select[select.supex_oven_clock_style-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'analog',
+        'digital',
+        'not_selected',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_clock_style',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Clock style',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Clock style',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'clock_style',
+    'unique_id': '944035064_00:27032025-443E073D97B2_clock_style',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_clock_style-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Clock style',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'analog',
+        'digital',
+        'not_selected',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_clock_style',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'not_selected',
+  })
+# ---
+# name: test_select[select.supex_oven_display_light-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_display_light',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Display light',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Display light',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'display_light',
+    'unique_id': '944035064_00:27032025-443E073D97B2_display_light',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_display_light-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Display light',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_display_light',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '3',
+  })
+# ---
+# name: test_select[select.supex_oven_key_sound_tone-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'beep',
+        'click',
+        'none',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_key_sound_tone',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Key sound tone',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Key sound tone',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'key_sound_tone',
+    'unique_id': '944035064_00:27032025-443E073D97B2_key_sound_tone',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_key_sound_tone-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Key sound tone',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'beep',
+        'click',
+        'none',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_key_sound_tone',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'click',
+  })
+# ---
+# name: test_select[select.supex_oven_language-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'albanian',
+        'arabic',
+        'australian_languages',
+        'brazilian_portuguese',
+        'bulgarian',
+        'croatian',
+        'czech',
+        'danish',
+        'dutch',
+        'english',
+        'estonian',
+        'finnish',
+        'french',
+        'german',
+        'greek',
+        'hebrew',
+        'hungarian',
+        'indonesian',
+        'italian',
+        'japanese',
+        'korean',
+        'latvian',
+        'lithuanian',
+        'luxembourgish',
+        'macedonian',
+        'malay',
+        'norwegian',
+        'polish',
+        'portuguese',
+        'romanian',
+        'russian',
+        'serbian',
+        'simplified_chinese',
+        'slovak',
+        'slovenian',
+        'spanish',
+        'swedish',
+        'swiss',
+        'thai',
+        'traditional_chinese',
+        'turkish',
+        'ukrainian',
+        'vietnamese',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_language',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Language',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Language',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'language',
+    'unique_id': '944035064_00:27032025-443E073D97B2_language',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_language-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Language',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'albanian',
+        'arabic',
+        'australian_languages',
+        'brazilian_portuguese',
+        'bulgarian',
+        'croatian',
+        'czech',
+        'danish',
+        'dutch',
+        'english',
+        'estonian',
+        'finnish',
+        'french',
+        'german',
+        'greek',
+        'hebrew',
+        'hungarian',
+        'indonesian',
+        'italian',
+        'japanese',
+        'korean',
+        'latvian',
+        'lithuanian',
+        'luxembourgish',
+        'macedonian',
+        'malay',
+        'norwegian',
+        'polish',
+        'portuguese',
+        'romanian',
+        'russian',
+        'serbian',
+        'simplified_chinese',
+        'slovak',
+        'slovenian',
+        'spanish',
+        'swedish',
+        'swiss',
+        'thai',
+        'traditional_chinese',
+        'turkish',
+        'ukrainian',
+        'vietnamese',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_language',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'english',
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_duration_end_action-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'just_show_temp',
+        'none',
+        'silent_notification',
+        'sound_alarm',
+        'sound_alarm_stop_cooking',
+        'sound_alarm_warm_hold',
+        'start_cooking',
+        'stop_cooking',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_upper_cavity_duration_end_action',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Upper cavity duration end action',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Upper cavity duration end action',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'upperoven_target_duration_end_action',
+    'unique_id': '944035064_00:27032025-443E073D97B2_upperoven_target_duration_end_action',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_duration_end_action-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Upper cavity duration end action',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'just_show_temp',
+        'none',
+        'silent_notification',
+        'sound_alarm',
+        'sound_alarm_stop_cooking',
+        'sound_alarm_warm_hold',
+        'start_cooking',
+        'stop_cooking',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_upper_cavity_duration_end_action',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_fast_heat_up-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'disabled',
+        'eco',
+        'enabled',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_upper_cavity_fast_heat_up',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Upper cavity fast heat-up',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Upper cavity fast heat-up',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'upperoven_fast_heat_up',
+    'unique_id': '944035064_00:27032025-443E073D97B2_upperoven_fast_heat_up',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_fast_heat_up-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Upper cavity fast heat-up',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'disabled',
+        'eco',
+        'enabled',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_upper_cavity_fast_heat_up',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'disabled',
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_food_probe_end_action-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'just_show_temp',
+        'none',
+        'silent_notification',
+        'sound_alarm',
+        'sound_alarm_stop_cooking',
+        'sound_alarm_warm_hold',
+        'start_cooking',
+        'stop_cooking',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_upper_cavity_food_probe_end_action',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Upper cavity food probe end action',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Upper cavity food probe end action',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'upperoven_target_food_probe_temperature_end_action',
+    'unique_id': '944035064_00:27032025-443E073D97B2_upperoven_target_food_probe_temperature_end_action',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_upper_cavity_food_probe_end_action-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Upper cavity food probe end action',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'just_show_temp',
+        'none',
+        'silent_notification',
+        'sound_alarm',
+        'sound_alarm_stop_cooking',
+        'sound_alarm_warm_hold',
+        'start_cooking',
+        'stop_cooking',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_upper_cavity_food_probe_end_action',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_select[select.supex_oven_upper_cavity_program-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -756,6 +1854,69 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'steamify',
+  })
+# ---
+# name: test_select[select.supex_oven_water_hardness-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'step_4',
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.supex_oven_water_hardness',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Water hardness',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Water hardness',
+    'platform': 'electrolux_pro',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'water_hardness',
+    'unique_id': '944035064_00:27032025-443E073D97B2_water_hardness',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_select[select.supex_oven_water_hardness-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Water hardness',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'step_4',
+        'soft',
+        'medium',
+        'hard',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.supex_oven_water_hardness',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'step_4',
   })
 # ---
 # name: test_select[select.washer_dryer_program-entry]

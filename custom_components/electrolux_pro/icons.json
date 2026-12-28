@@ -132,11 +132,47 @@
       }
     },
     "select": {
+      "bottomoven_fast_heat_up": {
+        "default": "mdi:fire"
+      },
+      "bottomoven_target_duration_end_action": {
+        "default": "mdi:timer-check-outline"
+      },
+      "bottomoven_target_food_probe_temperature_end_action": {
+        "default": "mdi:thermometer-check"
+      },
+      "clock_style": {
+        "default": "mdi:clock-outline"
+      },
+      "display_light": {
+        "default": "mdi:brightness-6"
+      },
+      "display_on_floor": {
+        "default": "mdi:spotlight-beam"
+      },
+      "dryness_level": {
+        "default": "mdi:tumble-dryer"
+      },
+      "end_of_cycle_sound": {
+        "default": "mdi:bell-ring-outline"
+      },
       "hood_fan_speed": {
         "default": "mdi:format-list-bulleted"
       },
       "hood_state": {
         "default": "mdi:format-list-bulleted"
+      },
+      "humidity_target": {
+        "default": "mdi:water-percent"
+      },
+      "key_sound_tone": {
+        "default": "mdi:volume-medium"
+      },
+      "language": {
+        "default": "mdi:translate"
+      },
+      "local_time_automatic_mode": {
+        "default": "mdi:clock-sync-outline"
       },
       "program": {
         "default": "mdi:format-list-bulleted"
@@ -147,8 +183,26 @@
       "spin_speed": {
         "default": "mdi:format-list-bulleted"
       },
+      "steam_level": {
+        "default": "mdi:weather-fog"
+      },
       "temperature": {
         "default": "mdi:format-list-bulleted"
+      },
+      "temperature_unit": {
+        "default": "mdi:temperature-celsius"
+      },
+      "upperoven_fast_heat_up": {
+        "default": "mdi:fire"
+      },
+      "upperoven_target_duration_end_action": {
+        "default": "mdi:timer-check-outline"
+      },
+      "upperoven_target_food_probe_temperature_end_action": {
+        "default": "mdi:thermometer-check"
+      },
+      "water_hardness": {
+        "default": "mdi:water-opacity"
       }
     },
     "sensor": {
@@ -164,6 +218,9 @@
       "bottomoven_food_probe_temperature": {
         "default": "mdi:thermometer-probe"
       },
+      "bottomoven_process_phase": {
+        "default": "mdi:progress-clock"
+      },
       "bottomoven_running_time": {
         "default": "mdi:timer-outline"
       },
@@ -173,14 +230,29 @@
       "bottomoven_time_left": {
         "default": "mdi:timer-outline"
       },
+      "bottomoven_water_tank_level": {
+        "default": "mdi:water-check"
+      },
       "cycle_phase": {
         "default": "mdi:animation-play"
       },
       "display_temperature": {
         "default": "mdi:thermometer"
       },
+      "dwyw_estimated_drying_time": {
+        "default": "mdi:timer-outline"
+      },
+      "eco_level": {
+        "default": "mdi:leaf"
+      },
+      "eco_score": {
+        "default": "mdi:leaf-circle-outline"
+      },
       "end_at": {
         "default": "mdi:timer-pause-outline"
+      },
+      "energy_score": {
+        "default": "mdi:lightning-bolt-circle"
       },
       "extracavity_appliance_state": {
         "default": "mdi:information-outline"
@@ -206,17 +278,44 @@
       "hob_hood_window_notification": {
         "default": "mdi:window-open-variant"
       },
+      "language": {
+        "default": "mdi:translate"
+      },
+      "maintenance_1_threshold": {
+        "default": "mdi:wrench-clock"
+      },
+      "minimum_finish_in": {
+        "default": "mdi:clock-end"
+      },
+      "ota_state": {
+        "default": "mdi:cloud-download-outline"
+      },
       "remote_control": {
         "default": "mdi:remote"
       },
       "running_time": {
         "default": "mdi:timer-outline"
       },
+      "soil_level": {
+        "default": "mdi:dishwasher-alert"
+      },
       "start_at": {
         "default": "mdi:timer-play-outline"
       },
+      "temperature_unit": {
+        "default": "mdi:temperature-celsius"
+      },
       "time_left": {
         "default": "mdi:timer-outline"
+      },
+      "total_cycles": {
+        "default": "mdi:counter"
+      },
+      "total_steam_cycles": {
+        "default": "mdi:counter"
+      },
+      "total_working_time": {
+        "default": "mdi:clock-time-eight-outline"
       },
       "upperoven_appliance_state": {
         "default": "mdi:information-outline"
@@ -227,6 +326,9 @@
       "upperoven_food_probe_temperature": {
         "default": "mdi:thermometer-probe"
       },
+      "upperoven_process_phase": {
+        "default": "mdi:progress-clock"
+      },
       "upperoven_running_time": {
         "default": "mdi:timer-outline"
       },
@@ -235,6 +337,15 @@
       },
       "upperoven_time_left": {
         "default": "mdi:timer-outline"
+      },
+      "upperoven_water_tank_level": {
+        "default": "mdi:water-check"
+      },
+      "water_score": {
+        "default": "mdi:water-circle"
+      },
+      "wifi_signal_quality": {
+        "default": "mdi:wifi"
       }
     },
     "switch": {
