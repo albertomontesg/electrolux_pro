@@ -26,11 +26,20 @@ triggers:
     entity_id: sensor.dishwasher_appliance_state
     from: "running"
     to: "end_of_cycle"
+  - id: dishwasher_auto_off
+    trigger: state
+    entity_id: sensor.dishwasher_appliance_state
+    from: "running"
+    to: "unavailable"
+    for:
+      minutes: 5
 actions:
   - action: notify.mobile_app_phone
     data:
-      title: "{{ trigger.id | title }} finished"
-      message: "Your {{ trigger.id }} cycle is complete."
+      title: >-
+        {% if trigger.id == 'dryer' %}Dryer finished{% else %}Dishwasher finished{% endif %}
+      message: >-
+        {% if trigger.id == 'dryer' %}Your dryer cycle is complete.{% else %}Your dishwasher cycle is complete.{% endif %}
 ```
 
 ---
@@ -110,4 +119,23 @@ card:
   title: Dryer Alert
   content: >
     Active alerts: {{ state_attr('binary_sensor.dryer_alert', 'active_alerts') | join(', ') }}
+```
+
+---
+
+## Example 5: Dashboard Tile with Offline Guard
+
+Because powered-down appliances (such as dishwashers that auto-power-off after a cycle) report `unavailable` on operational entities while `connection_state` reports `off`, guard dashboard alerts against both `unavailable` and `unknown`:
+
+```yaml
+type: tile
+entity: binary_sensor.dishwasher_salt_missing
+name: Dishwasher Salt
+visibility:
+  - condition: state
+    entity: binary_sensor.dishwasher_salt_missing
+    state_not: "unavailable"
+  - condition: state
+    entity: binary_sensor.dishwasher_salt_missing
+    state_not: "unknown"
 ```

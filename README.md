@@ -30,7 +30,8 @@ Built from official Home Assistant Core `homeassistant/components/electrolux` (`
 | Guide | Covers |
 | :--- | :--- |
 | [Installation, Parameters & Removal](docs/installation.md) | Prerequisites, Developer Portal credentials, HACS install, Reauth/Reconfigure, clean removal |
-| [Supported Devices & Functions](docs/supported-devices.md) | Brands, appliance families, entity categories, disabled-by-default entities, 18 LTS sensors, data update model |
+| [Supported Devices & Data Updates](docs/supported-devices.md) | Brands, appliance families, entity categories, 18 LTS sensors, and SSE/reconciliation data update model |
+| [Supported Functions & Entity Matrix](docs/supported-functions.md) | Complete platform-by-platform control, sensor, maintenance alert, and disabled-by-default inventory |
 | [Use Cases & Automation Examples](docs/examples-and-use-cases.md) | Real-world scenarios, laundry/dishwasher completion notifications, maintenance alerts, voice/Assist tips |
 | [Troubleshooting & Known Limitations](docs/troubleshooting.md) | Token rotation, single-use refresh tokens, remote-start safety locks, diagnostics download, debug logging |
 | [Upstream Merge-Back Guide](docs/upstream-merge-back.md) | Commit structure and 5-PR roadmap for contributing changes back to `electrolux-oss` & `home-assistant/core` |
@@ -53,7 +54,7 @@ Built from official Home Assistant Core `homeassistant/components/electrolux` (`
 
 ```bash
 pytest tests/ --cov=custom_components/electrolux_pro --cov-report=term-missing --cov-fail-under=95
-pytest tests/test_config_flow.py -o addopts="" --cov=custom_components.electrolux_pro.config_flow --cov-fail-under=100
+pytest tests/test_config_flow.py --cov=custom_components.electrolux_pro.config_flow --cov-report=term-missing --cov-fail-under=100
 mypy --strict custom_components/electrolux_pro
 ruff check custom_components/electrolux_pro tests/
 ```

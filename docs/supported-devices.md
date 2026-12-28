@@ -24,6 +24,8 @@ Electrolux Pro supports connected appliances registered under the **Electrolux**
 
 ## Supported Functions & Entity Categorization
 
+> For the complete platform-by-platform control, sensor, and 18-LTS-sensor inventory, see [Supported Functions & Entity Matrix](supported-functions.md).
+
 Entities are organized strictly using Home Assistant `EntityCategory` and `entity_registry_enabled_default`:
 
 - **Primary (`EntityCategory = None`, enabled):** Core operational state (`appliance_state`, `cycle_phase`), primary measurements (temperatures, air quality, remaining time), doors, cavity lights, program selects, primary cycle options, start/pause/resume/stop buttons, and `switch.<dryer>_power`.

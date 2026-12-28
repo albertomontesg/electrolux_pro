@@ -42,7 +42,7 @@ jobs:
       - name: Run pytest with coverage
         run: |
           pytest tests/ --cov=custom_components/electrolux_pro --cov-report=term-missing --cov-fail-under=95
-          pytest tests/test_config_flow.py -o addopts="" --cov=custom_components.electrolux_pro.config_flow --cov-report=term-missing --cov-fail-under=100
+          pytest tests/test_config_flow.py --cov=custom_components.electrolux_pro.config_flow --cov-report=term-missing --cov-fail-under=100
 
   hassfest:
     runs-on: ubuntu-latest
