@@ -184,8 +184,56 @@
       }
     },
     "switch": {
+      "auto_door_opener": {
+        "default": "mdi:door-open"
+      },
       "child_lock": {
         "default": "mdi:lock"
+      },
+      "eco_mode": {
+        "default": "mdi:leaf"
+      },
+      "extra_dry": {
+        "default": "mdi:weather-sunny"
+      },
+      "extra_power": {
+        "default": "mdi:flash"
+      },
+      "extra_silent": {
+        "default": "mdi:volume-off"
+      },
+      "glass_care": {
+        "default": "mdi:glass-wine"
+      },
+      "key_tone": {
+        "default": "mdi:volume-high"
+      },
+      "network_always_on": {
+        "default": "mdi:wifi-check"
+      },
+      "night_mode": {
+        "default": "mdi:weather-night"
+      },
+      "one_rack": {
+        "default": "mdi:layers-outline"
+      },
+      "power": {
+        "default": "mdi:power"
+      },
+      "quick_mode": {
+        "default": "mdi:clock-fast"
+      },
+      "reverse_plus": {
+        "default": "mdi:autorenew"
+      },
+      "sanitize": {
+        "default": "mdi:shield-check-outline"
+      },
+      "spray_zone": {
+        "default": "mdi:spray"
+      },
+      "zone_clean": {
+        "default": "mdi:water-check"
       }
     }
   }

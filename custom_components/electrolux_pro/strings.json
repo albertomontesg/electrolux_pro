@@ -1027,8 +1027,56 @@
       }
     },
     "switch": {
+      "auto_door_opener": {
+        "name": "Auto door opener"
+      },
       "child_lock": {
         "name": "Child lock"
+      },
+      "eco_mode": {
+        "name": "Eco mode"
+      },
+      "extra_dry": {
+        "name": "Extra dry"
+      },
+      "extra_power": {
+        "name": "Extra power"
+      },
+      "extra_silent": {
+        "name": "Extra silent"
+      },
+      "glass_care": {
+        "name": "Glass care"
+      },
+      "key_tone": {
+        "name": "Key tone"
+      },
+      "network_always_on": {
+        "name": "Network always on"
+      },
+      "night_mode": {
+        "name": "Night mode"
+      },
+      "one_rack": {
+        "name": "One rack"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "quick_mode": {
+        "name": "Quick mode"
+      },
+      "reverse_plus": {
+        "name": "Reverse plus"
+      },
+      "sanitize": {
+        "name": "Sanitize"
+      },
+      "spray_zone": {
+        "name": "Spray zone"
+      },
+      "zone_clean": {
+        "name": "Zone clean"
       }
     },
     "vacuum": {
