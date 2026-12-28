@@ -330,7 +330,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -345,6 +345,7 @@
 # name: test_binary_sensor[binary_sensor.ayran_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ayran UI lock mode',
     }),
     'context': <ANY>,
@@ -837,7 +838,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -852,6 +853,7 @@
 # name: test_binary_sensor[binary_sensor.dryer_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Dryer UI lock mode',
     }),
     'context': <ANY>,
@@ -1141,7 +1143,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -1156,6 +1158,7 @@
 # name: test_binary_sensor[binary_sensor.peacock_hob_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Peacock hob UI lock mode',
     }),
     'context': <ANY>,
@@ -1799,7 +1802,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -1814,6 +1817,7 @@
 # name: test_binary_sensor[binary_sensor.refrigerator_with_filters_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Refrigerator with filters UI lock mode',
     }),
     'context': <ANY>,
@@ -2103,7 +2107,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -2118,6 +2122,7 @@
 # name: test_binary_sensor[binary_sensor.washer_dryer_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Washer Dryer UI lock mode',
     }),
     'context': <ANY>,
@@ -2255,7 +2260,7 @@
     'object_id_base': 'UI lock mode',
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.LOCK: 'lock'>,
     'original_icon': None,
     'original_name': 'UI lock mode',
     'platform': 'electrolux_pro',
@@ -2270,6 +2275,7 @@
 # name: test_binary_sensor[binary_sensor.washing_machine_ui_lock_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'lock',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Washing Machine UI lock mode',
     }),
     'context': <ANY>,

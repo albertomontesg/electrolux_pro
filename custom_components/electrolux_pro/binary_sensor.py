@@ -95,6 +95,7 @@ HOB_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[HBAppliance], ..
     ElectroluxBinarySensorDescription(
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
+        device_class=BinarySensorDeviceClass.LOCK,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},
@@ -159,6 +160,7 @@ CARE_ELECTROLUX_SENSORS: tuple[
     ElectroluxBinarySensorDescription(
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
+        device_class=BinarySensorDeviceClass.LOCK,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},
@@ -217,6 +219,7 @@ REFRIGERATOR_GENERIC_ELECTROLUX_SENSORS: tuple[
     ElectroluxBinarySensorDescription(
         key="ui_lock_mode",
         translation_key="ui_lock_mode",
+        device_class=BinarySensorDeviceClass.LOCK,
         exists_fn=lambda appliance: appliance.is_feature_supported(UI_LOCK_MODE),
         value_fn=lambda appliance: appliance.get_current_ui_lock_mode(),
         mapping={True: False, False: True},

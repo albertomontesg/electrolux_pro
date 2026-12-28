@@ -162,6 +162,41 @@ OVEN_PROGRAM_TO_HA_OPTION: dict[str, str] = {
     "STEAM_HIGH": "steam_high",
     "TWO_TIMER_PROGRAM_SOUS_VIDE_NORMAL": "precision_steam",
     "PRO_STEAM": "pro_steam",
+    "GUIDED_AIRFRY": "guided_airfry",
+    "GUIDED_AIRFRY_PLUS": "guided_airfry_plus",
+    "GUIDED_AIRFRYPLUS": "guided_airfry_plus",
+    "GUIDED_BAKE_BREAD": "guided_bake_bread",
+    "GUIDED_BAKE_CAKE_MULTIPLE": "guided_bake_cake_multiple",
+    "GUIDED_BAKE_CAKE_SINGLE": "guided_bake_cake_single",
+    "GUIDED_BAKE_QUICHE_AND_PIZZA": "guided_bake_quiche_and_pizza",
+    "GUIDED_BAKE_READY_TO_BAKE": "guided_bake_ready_to_bake",
+    "GUIDED_DEFROST_BREAD_AND_BAKERY": "guided_defrost_bread_and_bakery",
+    "GUIDED_DEFROST_FRUIT_AND_VEGETABLES": "guided_defrost_fruit_and_vegetables",
+    "GUIDED_DEFROST_MEAT_FISH_POULTRY": "guided_defrost_meat_fish_poultry",
+    "GUIDED_DEHYDRATE": "guided_dehydrate",
+    "GUIDED_DOUGH_PROVE": "guided_dough_prove",
+    "GUIDED_DOUGHPROVE": "guided_dough_prove",
+    "GUIDED_GRILL_THICK": "guided_grill_thick",
+    "GUIDED_GRILL_THIN": "guided_grill_thin",
+    "GUIDED_GRILLTHIN": "guided_grill_thin",
+    "GUIDED_KEEP_WARM": "guided_keep_warm",
+    "GUIDED_PLATE_WARM": "guided_plate_warm",
+    "GUIDED_PRESERVE": "guided_preserve",
+    "GUIDED_REFRESH": "guided_refresh",
+    "GUIDED_REHEAT_CRISP": "guided_reheat_crisp",
+    "GUIDED_REHEAT_MOIST": "guided_reheat_moist",
+    "GUIDED_REHEATMOIST": "guided_reheat_moist",
+    "GUIDED_ROAST_MEAT_MEDIUM": "guided_roast_meat_medium",
+    "GUIDED_ROAST_MEAT_WELL_DONE": "guided_roast_meat_well_done",
+    "GUIDED_ROAST_VEGETABLES": "guided_roast_vegetables",
+    "GUIDED_SLOW_COOK": "guided_slow_cook",
+    "GUIDED_SOUS_VIDE": "guided_sous_vide",
+    "GUIDED_STANDARD_COOKING_FROZEN": "guided_standard_cooking_frozen",
+    "GUIDED_STANDARD_FRESH_MULTIPLE": "guided_standard_fresh_multiple",
+    "GUIDED_STANDARD_FRESH_SINGLE": "guided_standard_fresh_single",
+    "GUIDED_STEAM": "guided_steam",
+    "GUIDED_STEW_CLOSED_CONTAINER": "guided_stew_closed_container",
+    "GUIDED_STEW_OPEN_CONTAINER": "guided_stew_open_container",
 }
 
 HOOD_FAN_SPEED_TO_HA_OPTION: dict[str, str] = {
@@ -200,6 +235,7 @@ CARE_PROGRAM_TO_HA_OPTION: dict[str, str] = {
     "COTTON_PR_COTTONS": "cotton",
     "COTTON_PR_COLOURPRO": "color_pro",
     "COTTON_PR_COTTONECO": "cotton_eco",
+    "COTTON_PR_ECO": "cotton_eco",
     "COTTON_PR_ENERGY_SAVER": "cotton_eco",
     "COTTON_PR_ENERGYSAVER": "cotton_eco",
     "COTTON_PR_BUSINESSSHIRTS": "business_shirt",
@@ -301,7 +337,7 @@ CARE_PROGRAM_TO_HA_OPTION: dict[str, str] = {
     "SANITISE60_PR_ANTIALLERGYVAPOUR": "anti_allergy_vapor",
     "SANITISE60_PR_HYGIENE": "hygiene",
     "SANITISE60_PR_SANITISE": "sanitize",
-    "Shirts": "SHIRTS_PR_BUSINESSSHIRT",
+    "SHIRTS_PR_BUSINESSSHIRT": "business_shirt",
     "SHOES_PR_RUNNINGSHOES": "running_shoes",
     "SILENT": "night",
     "SILK_DRY_PR_SILK": "silk",
@@ -862,8 +898,7 @@ class ElectroluxBaseSelect[T: ApplianceData, **P](
             )
 
         command = self._get_command(electrolux_option)
-        await self.coordinator.client.send_command(self._appliance_id, command)
-        await self.coordinator.async_refresh()
+        await self.coordinator.send_command(command)
 
 
 class ElectroluxSelectEntity[T: ApplianceData](ElectroluxBaseSelect[T, []]):

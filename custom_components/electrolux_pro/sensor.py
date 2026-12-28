@@ -381,6 +381,8 @@ STRUCTURED_OVEN_CAVITY_TEMPERATURE_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleTemperatureSensorDescription(
         key="food_probe_temperature",
         translation_key="food_probe_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
         exists_fn=lambda appliance, cavity: appliance.is_cavity_feature_supported(
             cavity, [DISPLAY_FOOD_PROBE_TEMPERATURE_C, DISPLAY_FOOD_PROBE_TEMPERATURE_F]
         ),
@@ -393,6 +395,8 @@ STRUCTURED_OVEN_CAVITY_TEMPERATURE_ELECTROLUX_SENSORS: tuple[
     ElectroluxSubmoduleTemperatureSensorDescription(
         key="display_temperature",
         translation_key="display_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
         exists_fn=lambda appliance, cavity: appliance.is_cavity_feature_supported(
             cavity, [DISPLAY_TEMPERATURE_C, DISPLAY_TEMPERATURE_F]
         ),
@@ -971,6 +975,7 @@ class ElectroluxSubmoduleTemperatureSensor[T: CRAppliance | SOAppliance](
     ) -> None:
         """Initialize the sensor."""
         super().__init__(appliance_data, coordinator, submodule, description)
+        self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         self.entity_description = description
 
     @override

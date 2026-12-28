@@ -409,7 +409,7 @@ UNMAPPED_OPTION_LOG = "Unmapped Electrolux option found for program: %s"
 @pytest.mark.parametrize(
     "unmapped_program",
     [
-        pytest.param("GUIDED_STEAM", id="supported_program"),
+        pytest.param("UNMAPPED_FUTURE_PROGRAM", id="future_program"),
         pytest.param("ASSIST_BAGUETTE", id="unsupported_program"),
     ],
 )
@@ -438,3 +438,64 @@ async def test_unmapped_program_logged_once(
     state = hass.states.get("select.supex_oven_upper_cavity_program")
     assert state is not None
     assert state.state == STATE_UNKNOWN
+
+
+@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
+async def test_guided_oven_program_mapped(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test GUIDED_* oven programs are mapped and selectable."""
+    await setup_integration(hass, mock_config_entry)
+
+    state = hass.states.get("select.supex_oven_upper_cavity_program")
+    assert state is not None
+    assert "guided_steam" in state.attributes["options"]
+    assert "guided_airfry" in state.attributes["options"]
+
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        "select_option",
+        {
+            ATTR_ENTITY_ID: "select.supex_oven_upper_cavity_program",
+            "option": "guided_steam",
+        },
+        blocking=True,
+    )
+    assert appliances.send_command.mock_calls == [
+        call(
+            get_appliance_id("supex_structured_oven"),
+            {"upperOven": {"program": "GUIDED_STEAM"}},
+        )
+    ]
+
+
+@pytest.mark.parametrize("appliance_fixture", ["tumble_dryer"])
+async def test_select_command_uses_coordinator_error_handling(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test select.py routes commands through coordinator.send_command()."""
+    from electrolux_group_developer_sdk.client.client_exception import (
+        ApplianceClientException,
+    )
+    from homeassistant.exceptions import HomeAssistantError
+
+    await setup_integration(hass, mock_config_entry)
+    appliances.send_command.side_effect = ApplianceClientException(
+        status=406, message="Validation error"
+    )
+
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            "select_option",
+            {
+                ATTR_ENTITY_ID: "select.dryer_program",
+                "option": "cotton",
+            },
+            blocking=True,
+        )
+    assert exc_info.value.translation_key == "command_validation_failed"
