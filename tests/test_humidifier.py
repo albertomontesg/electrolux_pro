@@ -159,3 +159,45 @@ async def test_commands(
     assert appliances.send_command.mock_calls == [
         call(appliance_id, command) for command in commands
     ]
+
+
+@pytest.mark.parametrize("appliance_fixture", ["electrolux_dehumidifier"])
+async def test_humidifier_state_updates_via_coordinator(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test humidifier updates attributes dynamically on coordinator state changes."""
+    appliance_id = get_appliance_id("electrolux_dehumidifier")
+    await setup_integration(hass, mock_config_entry)
+    coordinator = mock_config_entry.runtime_data.coordinators[appliance_id]
+
+    state = await appliances.get_appliance_state(appliance_id)
+    state.properties["reported"] = merge_dict_recursive(
+        state.properties["reported"],
+        {
+            "applianceState": "OFF",
+            "mode": "DRY",
+            "sensorHumidity": 62,
+            "targetHumidity": 50,
+        },
+    )
+    coordinator.async_set_updated_data(state)
+    await hass.async_block_till_done()
+
+    ha_state = hass.states.get("humidifier.dehumidifier")
+    assert ha_state is not None
+    assert ha_state.state == "off"
+    assert ha_state.attributes["mode"] == "DRY"
+    assert ha_state.attributes["current_humidity"] == 62
+    assert ha_state.attributes["humidity"] == 50
+
+    # Simulate empty supported modes fallback
+    appliance_data = mock_config_entry.runtime_data.appliances[appliance_id]
+    appliance_data.details.capabilities.pop("mode", None)
+    state.properties["reported"]["applianceState"] = "RUNNING"
+    coordinator.async_set_updated_data(state)
+    await hass.async_block_till_done()
+    ha_state = hass.states.get("humidifier.dehumidifier")
+    assert ha_state is not None
+    assert ha_state.state == "on"

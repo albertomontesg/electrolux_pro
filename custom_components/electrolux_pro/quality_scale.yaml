@@ -1,25 +1,23 @@
 rules:
-  # Bronze (20/20)
+  # Bronze (20)
   action-setup:
     status: exempt
     comment: |
-      No custom integration service actions are registered; all appliance controls
-      use native Home Assistant entity platform actions.
+      No custom service actions are registered; all controls use native Home Assistant entity platforms.
   appropriate-polling:
     status: exempt
     comment: |
-      Real-time state updates are push-driven via Electrolux Cloud SSE (cloud_push).
-      REST sync runs only on startup, SSE reconnect, and a 30-minute dynamic/stale
-      device reconciliation check.
+      Cloud push integration powered by real-time Server-Sent Events (SSE). A lightweight 30-minute
+      account reconciliation only checks for added/removed appliances when the SSE stream stays open.
   brands: done
   common-modules: done
-  config-flow-test-coverage: done
   config-flow: done
+  config-flow-test-coverage: done
   dependency-transparency: done
   docs-actions:
     status: exempt
     comment: |
-      No custom integration service actions are registered.
+      No custom service actions are registered.
   docs-conditions:
     status: exempt
     comment: |
@@ -39,14 +37,13 @@ rules:
   test-before-setup: done
   unique-config-entry: done
 
-  # Silver (10/10)
+  # Silver (10)
   action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters:
     status: exempt
     comment: |
-      No Options Flow exists; all appliance settings are exposed as native
-      EntityCategory.CONFIG entities, and credentials can be updated via Reconfigure.
+      No Options Flow is needed; credential updates are handled via the Reconfigure Flow.
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done
@@ -55,19 +52,17 @@ rules:
   reauthentication-flow: done
   test-coverage: done
 
-  # Gold (21/21)
+  # Gold (21)
   devices: done
   diagnostics: done
-  discovery-update-info:
-    status: exempt
-    comment: |
-      Cloud-only Developer Portal API integration; appliances do not expose a
-      supported local discovery protocol.
   discovery:
     status: exempt
     comment: |
-      Cloud-only Developer Portal API integration; appliances do not expose a
-      supported local discovery protocol.
+      Cloud-only API via the Electrolux Group Developer Portal; appliances do not expose a local discovery protocol.
+  discovery-update-info:
+    status: exempt
+    comment: |
+      Cloud-only API; discovery is exempt.
   docs-data-update: done
   docs-examples: done
   docs-known-limitations: done
@@ -86,12 +81,11 @@ rules:
   repair-issues:
     status: exempt
     comment: |
-      Authentication failures trigger the native Reauthentication Flow, and
-      appliance maintenance/errors are exposed via diagnostic PROBLEM binary
-      sensors; no separate non-auth repair flow is required.
+      Authentication expiry is handled automatically via the Reauthentication Flow; no separate
+      actionable non-auth repair issues are required.
   stale-devices: done
 
-  # Platinum (3/3)
+  # Platinum (3)
   async-dependency: done
   inject-websession: done
   strict-typing: done

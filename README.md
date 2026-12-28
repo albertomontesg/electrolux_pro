@@ -1,101 +1,63 @@
 # Electrolux Pro for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Quality Scale](https://img.shields.io/badge/HA%20Quality%20Scale-Platinum-blueviolet.svg)](custom_components/electrolux_pro/quality_scale.yaml)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![Quality Scale: Platinum](https://img.shields.io/badge/Quality%20Scale-Platinum-e5e4e2.svg)](custom_components/electrolux_pro/quality_scale.yaml)
 
-**Electrolux Pro** (`electrolux_pro`) is a standalone, non-shadowing Home Assistant HACS custom integration for **Electrolux**, **AEG**, **Frigidaire**, and **+Home** smart appliances using the official [Electrolux Group Developer Portal API](https://developer.electrolux.one).
+**Electrolux Pro** (`electrolux_pro`) is a standalone, non-shadowing Home Assistant HACS custom integration for **Electrolux**, **AEG**, **Frigidaire**, and **Husqvarna** connected smart appliances powered by the official [Electrolux Group Developer Portal API](https://developer.electrolux.one).
 
-Built directly on top of Home Assistant Core's official `electrolux` architecture and architected to **Platinum (54/54)** Integration Quality Scale standards, Electrolux Pro exposes full real device controls, maintenance alert binary sensors, 18 Long-Term Statistics sensors, strict offline `unavailable` semantics, shared websession pooling, and redacted diagnostics — without shadowing built-in HA Core `electrolux`.
-
----
-
-## Use Cases
-
-- **Laundry & dishwasher completion alerts:** Trigger push or voice notifications when `sensor.<appliance>_appliance_state` transitions from `running` to `end_of_cycle` (locale-independent lowercase `ENUM` states).
-- **Automated utility-room ventilation:** Run an exhaust fan while `sensor.dryer_appliance_state` is `running` and keep it running for 30 minutes after cycle end to clear humidity.
-- **Proactive appliance maintenance:** Group diagnostic `PROBLEM` binary sensors (`salt_missing`, `rinse_aid_low`, `cleaning_reminder`, `descaling_reminder`, and lean `alert`) into a maintenance helper to alert before a wash or bake fails.
-- **Voice & dashboard kitchen control:** Control oven and steam-oven cavity lights natively as `light` entities, monitor cavity and food-probe temperatures with Long-Term Statistics, and set target temperatures, timers, and `GUIDED_*` cooking programs.
-- **Long-term usage tracking:** Track cumulative tumble-dryer cycles, working hours, dishwasher cycle counts, and oven temperature curves natively in Home Assistant Long-Term Statistics.
+Built from official Home Assistant Core `homeassistant/components/electrolux` (`dev`) and architected to **Home Assistant Platinum Quality Scale (54/54)** standards, `electrolux_pro` installs cleanly alongside built-in Core `electrolux` (zero Core shadowing) while exposing full native appliance controls, maintenance alerts, Long-Term Statistics (LTS), and an isolated `Electrolux Cloud` connectivity hub device.
 
 ---
 
-## Supported Devices
+## Key Highlights
 
-Electrolux Pro supports all appliance families backed by the official Electrolux Group Developer Portal API across Electrolux, AEG, Frigidaire, and +Home brands:
-
-| Category | Appliance Type | Highlights |
-| :--- | :--- | :--- |
-| **Structured Ovens & Steam Ovens** | `SO` | Cavity & food probe temperatures (LTS), target temp/probe/duration/delayed start, `GUIDED_*` + standard programs, native `light` cavity light, `cleaning_reminder`, `descaling_reminder`, `water_tray`, `water_tank_level`, `preheat_complete`, `child_lock`, sound/display/clock/language/water hardness config |
-| **Standard Ovens** | `OV` | Cavity & food probe temperatures (LTS), target temperature, cavity light, programs, door, start/stop, timers |
-| **Tumble Dryers** | `TD` | Consolidated `switch.<dev>_power`, `COTTON_PR_ECO` + full care programs, dryness/humidity/steam selects, anti-crease, program-aware `timed_drying` (automatically `unavailable` when locked), delayed start, finish-in, eco/night/quick/reverse+ switches, child lock, total cycles & total working time (LTS), load weight & DWYW diagnostics |
-| **Dishwashers** | `DW` | `salt_missing` & `rinse_aid_low` alerts, programs, clamped `delayed_start` (`>= 0`), auto door opener, extra dry/power/silent, glass care, one rack, sanitize, spray zone, zone clean, rinse aid level, display/sound/key tone config, total cycles & eco/energy/water scores (LTS) |
-| **Washers & Washer-Dryers** | `WM`, `WD` | Programs, temperature, spin speed, door, cycle phase, start/pause/resume/stop, timers |
-| **Hobs & Range Hoods** | `HB`, `HD` | Per-zone pot detection & residual heat, child lock, hood fan speed/state, dimmable hood light, charcoal filter |
-| **Refrigerators & Freezers** | `CR` | Per-cavity target temperature, door sensors, air & water filter states, UI lock |
-| **Air Purifiers, ACs & Dehumidifiers** | `AP`, `AC`, `DAMAC`, `DH` | Native `fan`, `climate`, and `humidifier` entities, PM1/PM2.5/PM10/TVOC air quality (LTS) |
-| **Robot Vacuums** | `RVC` | Native `vacuum` entity with interactive/memory map segment cleaning, fan modes, battery (LTS) |
-| **Electrolux Cloud Service Hub** | `service` | Dedicated `Electrolux Cloud` service hub device with diagnostic `API` and `Live stream` connectivity binary sensors (`via_device_id` parent for all appliances) |
-
-See [docs/supported-functions.md](docs/supported-functions.md) for the complete platform-by-platform entity matrix.
-
----
-
-## Installation Instructions
-
-### Prerequisites
-
-1. Pair your appliances in the official **Electrolux**, **AEG**, or **Frigidaire** mobile app.
-2. Sign in to the [Electrolux Group Developer Portal](https://developer.electrolux.one/generateToken) with the **same account** used in the mobile app.
-3. Generate an **API Key**, **Access Token**, and **Refresh Token**.
-
-> [!IMPORTANT]
-> Electrolux Developer Portal refresh tokens are **single-use**. If you run Electrolux Pro side-by-side with another Electrolux integration during migration, generate a **separate** API key and token pair for Electrolux Pro.
-
-### Install via HACS
-
-1. Open **HACS** → **Integrations** → menu (`⋮`) → **Custom repositories**.
-2. Add `https://github.com/albertomontesg/electrolux_pro` with category **Integration**.
-3. Search for **Electrolux Pro**, install it, and restart Home Assistant.
-4. Go to **Settings** → **Devices & Services** → **Add Integration** → search for **Electrolux Pro**.
-
----
-
-## Installation Parameters
-
-| Parameter | Required | Description |
-| :--- | :---: | :--- |
-| **API key** | Yes | Developer Portal API key generated at `developer.electrolux.one`. |
-| **Access token** | Yes | Initial OAuth access token paired with the API key. |
-| **Refresh token** | Yes | Single-use OAuth refresh token automatically rotated and persisted by Home Assistant on renewal. |
-
-To update credentials later without removing entities or history, use **Settings → Devices & Services → Electrolux Pro → Reconfigure** (or follow the automatic **Reauthentication** prompt if tokens expire).
-
----
-
-## Data Updates
-
-Electrolux Pro operates as a **Cloud Push (`cloud_push`)** integration:
-
-- **Real-time updates:** A persistent Server-Sent Events (SSE) stream receives appliance property deltas instantaneously and updates coordinator state without polling.
-- **Shared HTTP pooling:** All REST requests, token refreshes, and SSE streams share Home Assistant's pooled `aiohttp.ClientSession` (`inject-websession`).
-- **Fast concurrent startup:** Initial startup reuses the appliance state snapshot fetched during discovery and initializes coordinators concurrently (eliminating redundant startup state requests and slow-setup warnings).
-- **Dynamic & stale device reconciliation:** Newly paired appliances are added automatically and removed appliances are cleaned up both on SSE reconnect and via a lightweight 30-minute background reconciliation check. Stale devices can also be removed manually from the device page.
-- **Strict offline availability:** When an appliance disconnects from the cloud, all operational entities transition deterministically to `unavailable` (logging once per disconnect/reconnect transition), while the diagnostic `Connection state` binary sensor remains available and reports `off`.
+- **Zero Core Shadowing:** Runs under dedicated domain `electrolux_pro` (`DOMAIN` isolated in `const.py`) — never overwrites built-in Core `electrolux`.
+- **Real-Time Cloud Push (SSE) + Fast Startup:** Shares Home Assistant's pooled `aiohttp.ClientSession` (`inject-websession`), reuses initial appliance snapshots with bounded concurrent setup, and auto-reconciles added/removed appliances dynamically.
+- **Strict Offline Semantics & Clean Logs:** Offline appliances mark operational entities `unavailable` (while `connection_state` stays available reporting `off`) and log **once** on offline/online transitions.
+- **Full Native Appliance Controls:**
+  - **Ovens & Steamers (`SO`):** Cavity `light`, `GUIDED_*` + standard programs, cavity & food probe temperatures (`°C`, LTS `MEASUREMENT`), target duration, delayed start, probe target temp, child lock, display light, key tone, fast heat-up, sound volume, cleaning & descaling reminders (`PROBLEM`), water tray (`PLUG`), water tank level (`ENUM`), preheat complete.
+  - **Tumble Dryers (`TD`):** Unified `switch.<dev>_power`, `COTTON_PR_ECO` + full programs, dryness/humidity/steam selects, anti-crease, program-aware `timed_drying` (automatically `unavailable` when locked), delayed start, finish-in, eco/night/quick/reverse+ switches, child lock, network always-on, cumulative LTS cycle & runtime counters, load weights & DWYW telemetry (disabled by default).
+  - **Dishwashers (`DW`):** Salt missing & rinse aid low (`PROBLEM`), full cycle option switches (auto door opener, extra dry/power/silent, glass care, one rack, sanitize, spray zone, zone clean), clamped delayed start (`min: 0`), rinse aid level, display light/floor/end sound/key tone, LTS cycle counter & cycle scores.
+  - **All Core Families:** Also supports standard ovens (`OV`), washing machines (`WM`), washer-dryers (`WD`), hobs (`HB`), hoods (`HD`), refrigerators/freezers (`CR`), air purifiers (`AP`), air conditioners (`AC`/`DAMAC`), dehumidifiers (`DH`), and robot vacuums (`RVC`).
+- **Lean Alerts & Rich Diagnostics:** Replaces bloated 69-attribute alert blobs with lean `binary_sensor.<dev>_alert` (`PROBLEM`, `active_alerts: [...]`) and moves raw capability/firmware dumps to redacted `diagnostics.py`.
+- **18 Long-Term Statistics Sensors:** Proper `SensorStateClass.MEASUREMENT` and `SensorStateClass.TOTAL_INCREASING` across temperatures, cycle counters, working time, weights, moisture, and cycle scores.
+- **Electrolux Cloud Service Hub:** Dedicated `Electrolux Cloud` `DeviceEntryType.SERVICE` hub device (`cloud_device.py`) with `API` and `Live stream` diagnostic connectivity sensors and state-aware `icons.json`.
 
 ---
 
 ## Documentation
 
-- [Supported Functions & Entity Matrix](docs/supported-functions.md)
-- [Automation & Dashboard Examples](docs/examples.md)
-- [Troubleshooting & Known Limitations](docs/troubleshooting.md)
-- [Upstream Merge-Back Guide](docs/upstream-merge-back.md)
+| Guide | Covers |
+| :--- | :--- |
+| [Installation, Parameters & Removal](docs/installation.md) | Prerequisites, Developer Portal credentials, HACS install, Reauth/Reconfigure, clean removal |
+| [Supported Devices & Functions](docs/supported-devices.md) | Brands, appliance families, entity categories, disabled-by-default entities, 18 LTS sensors, data update model |
+| [Use Cases & Automation Examples](docs/examples-and-use-cases.md) | Real-world scenarios, laundry/dishwasher completion notifications, maintenance alerts, voice/Assist tips |
+| [Troubleshooting & Known Limitations](docs/troubleshooting.md) | Token rotation, single-use refresh tokens, remote-start safety locks, diagnostics download, debug logging |
+| [Upstream Merge-Back Guide](docs/upstream-merge-back.md) | Commit structure and 5-PR roadmap for contributing changes back to `electrolux-oss` & `home-assistant/core` |
 
 ---
 
-## Removal Instructions
+## Quick Installation (HACS)
 
-1. Go to **Settings** → **Devices & Services** → **Electrolux Pro**.
-2. Open the overflow menu (`⋮`) on the config entry and select **Delete**.
-3. Uninstall **Electrolux Pro** from **HACS** and restart Home Assistant.
-4. *(Optional)* Revoke the API key in the [Electrolux Group Developer Portal](https://developer.electrolux.one).
+1. Open **HACS** → **Integrations** → `⋮` (top right) → **Custom repositories**.
+2. Add repository URL `https://github.com/albertomontesg/electrolux_pro` with category **Integration**.
+3. Install **Electrolux Pro** and restart Home Assistant.
+4. Go to **Settings → Devices & Services → Add Integration → Electrolux Pro** and enter your **API Key**, **Access Token**, and **Refresh Token** from [developer.electrolux.one/generateToken](https://developer.electrolux.one/generateToken).
+
+> [!WARNING]
+> **Single-Use Refresh Tokens:** Electrolux Developer API refresh tokens are single-use. If running `electrolux_pro` side-by-side with another Electrolux integration during migration, generate a **separate** API key & token pair in the Developer Portal so they do not invalidate each other's refresh token.
+
+---
+
+## Development & Quality Gates
+
+```bash
+pytest tests/ --cov=custom_components/electrolux_pro --cov-report=term-missing --cov-fail-under=95
+pytest tests/test_config_flow.py -o addopts="" --cov=custom_components.electrolux_pro.config_flow --cov-fail-under=100
+mypy --strict custom_components/electrolux_pro
+ruff check custom_components/electrolux_pro tests/
+```
+
+## License
+
+Apache-2.0 (inherited from Home Assistant Core `homeassistant/components/electrolux`).
