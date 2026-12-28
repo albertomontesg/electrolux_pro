@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import logging
 import re
-from typing import Any, Concatenate, override
+from typing import Any, Concatenate, cast, override
 
 from electrolux_group_developer_sdk.client.appliances.appliance_data import (
     ApplianceData,
@@ -408,8 +408,7 @@ def _normalize_option_key(value: str, strip_prefixes: tuple[str, ...] = ()) -> s
         if upper.startswith(prefix):
             raw = raw[len(prefix) :]
             break
-    normalized = re.sub(r"[^a-zA-Z0-9]+", "_", raw).strip("_").lower()
-    return normalized
+    return re.sub(r"[^a-zA-Z0-9]+", "_", raw).strip("_").lower()
 
 
 def _natural_sort_key(option: str) -> tuple[int, int, str]:
@@ -496,25 +495,28 @@ def set_temperature_option(
     option: str, appliance_data: WDAppliance | WMAppliance
 ) -> dict[str, Any]:
     """Send care temperature command."""
-
     current_program = appliance_data.get_current_program()
-    return appliance_data.get_set_temperature_command(option, current_program)
+    return cast(
+        dict[str, Any],
+        appliance_data.get_set_temperature_command(option, current_program),
+    )
 
 
 def set_spin_speed_option(
     option: str, appliance_data: WDAppliance | WMAppliance
 ) -> dict[str, Any]:
     """Send spin speed command."""
-
     current_program = appliance_data.get_current_program()
-    return appliance_data.get_set_spin_speed_command(option, current_program)
+    return cast(
+        dict[str, Any],
+        appliance_data.get_set_spin_speed_command(option, current_program),
+    )
 
 
 def set_care_program_option(
     option: str, appliance_data: DWAppliance | WDAppliance | WMAppliance | TDAppliance
 ) -> dict[str, Any]:
     """Send Care program command."""
-
     return appliance_data.get_set_program_command(option)
 
 
@@ -670,7 +672,7 @@ HB_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[HBAppliance], ...] = (
 
 def set_hd_fan_level_option(option: str, appliance_data: HDAppliance) -> dict[str, Any]:
     """Send hood fan level command."""
-    return appliance_data.get_set_hood_fan_level_command(option)
+    return cast(dict[str, Any], appliance_data.get_set_hood_fan_level_command(option))
 
 
 HD_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[HDAppliance], ...] = (
@@ -1156,11 +1158,11 @@ DH_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[DHAppliance], ...] = (
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, (DWAppliance, TDAppliance, WMAppliance, WDAppliance)):
         entities.extend(

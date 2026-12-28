@@ -15,13 +15,7 @@ from electrolux_group_developer_sdk.client.appliances.dw_appliance import DWAppl
 from electrolux_group_developer_sdk.client.appliances.ov_appliance import OVAppliance
 from electrolux_group_developer_sdk.client.appliances.so_appliance import SOAppliance
 from electrolux_group_developer_sdk.client.appliances.td_appliance import TDAppliance
-from electrolux_group_developer_sdk.constants import (
-    CELSIUS,
-    FAHRENHEIT,
-    MAX,
-    MIN,
-    STEP,
-)
+from electrolux_group_developer_sdk.constants import CELSIUS, FAHRENHEIT, MAX, MIN, STEP
 from electrolux_group_developer_sdk.feature_constants import (
     TARGET_TEMPERATURE_C,
     TARGET_TEMPERATURE_F,
@@ -227,7 +221,7 @@ STRUCTURED_OVEN_SUBMODULE_NUMBERS: tuple[
             cavity
         ),
         command_payload_fn=lambda value, appliance, cavity: (
-            appliance.get_target_duration_command(cavity, int(round(value)))
+            appliance.get_target_duration_command(cavity, round(value))
         ),
         default_min=0.0,
         default_max=86340.0,
@@ -247,7 +241,7 @@ STRUCTURED_OVEN_SUBMODULE_NUMBERS: tuple[
             cavity
         ),
         command_payload_fn=lambda value, appliance, cavity: (
-            appliance.get_delayed_start_command(cavity, int(round(value)))
+            appliance.get_delayed_start_command(cavity, round(value))
         ),
         default_min=0.0,
         default_max=86340.0,
@@ -269,7 +263,7 @@ STRUCTURED_OVEN_SUBMODULE_NUMBERS: tuple[
             cavity
         ),
         command_payload_fn=lambda value, appliance, cavity: (
-            appliance.get_reminder_time_command(cavity, int(round(value)))
+            appliance.get_reminder_time_command(cavity, round(value))
         ),
         default_min=0.0,
         default_max=86340.0,
@@ -291,7 +285,7 @@ STRUCTURED_OVEN_ROOT_NUMBERS: tuple[
         value_fn=lambda appliance: appliance.get_sound_volume(),
         range_fn=lambda appliance: appliance.get_sound_volume_range(),
         command_payload_fn=lambda value, appliance: appliance.get_sound_volume_command(
-            int(round(value))
+            round(value)
         ),
         default_min=0.0,
         default_max=4.0,
@@ -311,7 +305,7 @@ STRUCTURED_OVEN_ROOT_NUMBERS: tuple[
         value_fn=lambda appliance: appliance.get_local_time_offset(),
         range_fn=lambda appliance: appliance.get_local_time_offset_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_local_time_offset_command(int(round(value)))
+            appliance.get_local_time_offset_command(round(value))
         ),
         default_min=-43200.0,
         default_max=50400.0,
@@ -332,7 +326,7 @@ TD_NUMBERS: tuple[ElectroluxGenericNumberDescription[TDAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_anti_crease(),
         range_fn=lambda appliance: appliance.get_anti_crease_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_anti_crease_command(int(round(value)))
+            appliance.get_set_anti_crease_command(round(value))
         ),
         default_min=0.0,
         default_max=120.0,
@@ -350,7 +344,7 @@ TD_NUMBERS: tuple[ElectroluxGenericNumberDescription[TDAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_timed_drying(),
         range_fn=lambda appliance: appliance.get_timed_drying_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_timed_drying_command(int(round(value)))
+            appliance.get_set_timed_drying_command(round(value))
         ),
         available_fn=lambda appliance: appliance.is_timed_drying_available(),
         default_min=0.0,
@@ -369,7 +363,7 @@ TD_NUMBERS: tuple[ElectroluxGenericNumberDescription[TDAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_delayed_start(),
         range_fn=lambda appliance: appliance.get_delayed_start_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_delayed_start_command(int(round(value)))
+            appliance.get_set_delayed_start_command(round(value))
         ),
         default_min=0.0,
         default_max=72000.0,
@@ -387,7 +381,7 @@ TD_NUMBERS: tuple[ElectroluxGenericNumberDescription[TDAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_finish_in(),
         range_fn=lambda appliance: appliance.get_finish_in_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_finish_in_command(int(round(value)))
+            appliance.get_set_finish_in_command(round(value))
         ),
         default_min=0.0,
         default_max=72000.0,
@@ -405,7 +399,7 @@ TD_NUMBERS: tuple[ElectroluxGenericNumberDescription[TDAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_memory_slot(),
         range_fn=lambda appliance: appliance.get_memory_slot_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_memory_slot_command(int(round(value)))
+            appliance.get_set_memory_slot_command(round(value))
         ),
         default_min=0.0,
         default_max=3.0,
@@ -426,7 +420,7 @@ DW_NUMBERS: tuple[ElectroluxGenericNumberDescription[DWAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_delayed_start(),
         range_fn=lambda appliance: appliance.get_delayed_start_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_delayed_start_command(int(round(value)))
+            appliance.get_set_delayed_start_command(round(value))
         ),
         default_min=0.0,
         default_max=86400.0,
@@ -443,7 +437,7 @@ DW_NUMBERS: tuple[ElectroluxGenericNumberDescription[DWAppliance], ...] = (
         value_fn=lambda appliance: appliance.get_rinse_aid_level(),
         range_fn=lambda appliance: appliance.get_rinse_aid_level_range(),
         command_payload_fn=lambda value, appliance: (
-            appliance.get_set_rinse_aid_level_command(int(round(value)))
+            appliance.get_set_rinse_aid_level_command(round(value))
         ),
         default_min=0.0,
         default_max=6.0,

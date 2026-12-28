@@ -4,15 +4,20 @@ from collections.abc import Generator
 from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
+from electrolux_group_developer_sdk.client.client_exception import (
+    ApplianceClientException,
+)
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    snapshot_platform,
+)
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.select import (
-    DOMAIN as SELECT_DOMAIN,
-)
-from homeassistant.const import STATE_UNKNOWN, Platform, ATTR_ENTITY_ID
+from homeassistant.components.select import DOMAIN as SELECT_DOMAIN
+from homeassistant.const import ATTR_ENTITY_ID, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from . import get_appliance_id, merge_dict_recursive, setup_integration
@@ -480,11 +485,6 @@ async def test_select_command_uses_coordinator_error_handling(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test select.py routes commands through coordinator.send_command()."""
-    from electrolux_group_developer_sdk.client.client_exception import (
-        ApplianceClientException,
-    )
-    from homeassistant.exceptions import HomeAssistantError
-
     appliance_id = get_appliance_id("tumble_dryer")
     state = await appliances.get_appliance_state(appliance_id)
     state.connectionState = "connected"

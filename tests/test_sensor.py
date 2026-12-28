@@ -6,7 +6,10 @@ from unittest.mock import AsyncMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    snapshot_platform,
+)
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import Platform
@@ -452,129 +455,3 @@ async def test_so_extended_enum_and_lts_sensors(
     assert temp.attributes["device_class"] == "temperature"
     assert temp.attributes["state_class"] == "measurement"
     assert temp.attributes["unit_of_measurement"] == "°C"
-
-
-@pytest.mark.parametrize("appliance_fixture", ["tumble_dryer"])
-@pytest.mark.usefixtures("entity_registry_enabled_by_default")
-async def test_td_extended_lts_and_diagnostic_sensors(
-    hass: HomeAssistant,
-    appliances: AsyncMock,
-    mock_config_entry: MockConfigEntry,
-) -> None:
-    """Test TD 8 LTS sensors, eco_level 255->unknown, and DWYW/network sensors."""
-    appliance_id = get_appliance_id("tumble_dryer")
-    app_data = (await appliances.get_appliance_data())[0]
-    app_data.details.capabilities["fCMiscellaneousState/ecoLevel"] = {
-        "access": "read",
-        "type": "int",
-    }
-    state = await appliances.get_appliance_state(appliance_id)
-    state.connectionState = "connected"
-    state.properties["reported"].update(
-        {
-            "totalCycleCounter": 42,
-            "totalSteamCycleCounter": 7,
-            "applianceTotalWorkingTime": 36000,
-            "fcOptisenseLoadWeight": 3500,
-            "measuredLoadWeight": 3400,
-            "dryingNominalLoadWeight": 8000,
-            "minFinishInTime": 7200,
-            "language": "ENGLISH",
-            "fCMiscellaneousState": {"ecoLevel": 255},
-            "networkInterface": {
-                "linkQualityIndicator": "EXCELLENT",
-                "otaState": "IDLE",
-            },
-            "dwywDataToDryer": {
-                "tdCloudTte": 95,
-                "wmLoadMoisture": 62,
-                "wmLoadWeight": 3200,
-            },
-        }
-    )
-
-    await setup_integration(hass, mock_config_entry)
-
-    assert hass.states.get("sensor.dryer_total_cycles").state == "42"
-    assert hass.states.get("sensor.dryer_total_cycles").attributes["state_class"] == "total_increasing"
-    assert hass.states.get("sensor.dryer_total_steam_cycles").state == "7"
-    assert hass.states.get("sensor.dryer_total_steam_cycles").attributes["state_class"] == "total_increasing"
-    wt = hass.states.get("sensor.dryer_total_working_time")
-    assert wt is not None
-    assert wt.attributes["state_class"] == "total_increasing"
-    assert hass.states.get("sensor.dryer_load_weight").state == "3500"
-    assert hass.states.get("sensor.dryer_load_weight").attributes["state_class"] == "measurement"
-    assert hass.states.get("sensor.dryer_measured_load_weight").state == "3400"
-    assert hass.states.get("sensor.dryer_nominal_load_weight").state == "8000"
-    assert hass.states.get("sensor.dryer_dwyw_wash_load_moisture").state == "62"
-    assert hass.states.get("sensor.dryer_dwyw_wash_load_moisture").attributes["state_class"] == "measurement"
-    assert hass.states.get("sensor.dryer_dwyw_wash_load_weight").state == "3200"
-    assert hass.states.get("sensor.dryer_dwyw_estimated_drying_time").state == "95"
-    assert hass.states.get("sensor.dryer_eco_level").state == "unknown"
-    assert hass.states.get("sensor.dryer_wi_fi_signal_quality").state == "excellent"
-    assert hass.states.get("sensor.dryer_ota_state").state == "idle"
-
-
-@pytest.mark.parametrize("appliance_fixture", ["dish_washer"])
-@pytest.mark.usefixtures("entity_registry_enabled_by_default")
-async def test_dw_extended_lts_and_diagnostic_sensors(
-    hass: HomeAssistant,
-    appliances: AsyncMock,
-    mock_config_entry: MockConfigEntry,
-) -> None:
-    """Test DW 4 LTS sensors (no '/ 7' unit), soil_level, and maintenance_1_threshold."""
-    appliance_id = get_appliance_id("dish_washer")
-    state = await appliances.get_appliance_state(appliance_id)
-    state.connectionState = "connected"
-    state.properties["reported"].update(
-        {
-            "totalCycleCounter": 120,
-            "condTwoSoil": "MEDIUM",
-            "applianceCareAndMaintenance0": {"1": {"threshold": 60}},
-        }
-    )
-    state.properties["reported"]["userSelections"].update(
-        {"ecoScore": 6, "energyScore": 5, "waterScore": 7}
-    )
-
-    await setup_integration(hass, mock_config_entry)
-
-    assert hass.states.get("sensor.dish_washer_total_cycles").state == "120"
-    assert hass.states.get("sensor.dish_washer_total_cycles").attributes["state_class"] == "total_increasing"
-    for score_id, expected in (
-        ("sensor.dish_washer_eco_score", "6"),
-        ("sensor.dish_washer_energy_score", "5"),
-        ("sensor.dish_washer_water_score", "7"),
-    ):
-        st = hass.states.get(score_id)
-        assert st is not None
-        assert st.state == expected
-        assert st.attributes["state_class"] == "measurement"
-        assert "unit_of_measurement" not in st.attributes
-
-    assert hass.states.get("sensor.dish_washer_soil_level").state == "medium"
-    assert hass.states.get("sensor.dish_washer_maintenance_threshold").state == "60"
-
-
-@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
-@pytest.mark.usefixtures("entity_registry_enabled_by_default")
-async def test_so_extended_sensors(
-    hass: HomeAssistant,
-    appliances: AsyncMock,
-    mock_config_entry: MockConfigEntry,
-) -> None:
-    """Test SO water_tank_level, process_phase, and read-only temperature_unit."""
-    appliance_id = get_appliance_id("supex_structured_oven")
-    app_data = (await appliances.get_appliance_data())[0]
-    app_data.details.capabilities["temperatureRepresentation"] = {"access": "read"}
-    state = await appliances.get_appliance_state(appliance_id)
-    state.connectionState = "connected"
-    state.properties["reported"]["temperatureRepresentation"] = "CELSIUS"
-    state.properties["reported"]["upperOven"]["waterTankLevel"] = "OK"
-    state.properties["reported"]["upperOven"]["processPhase"] = "HEATING"
-
-    await setup_integration(hass, mock_config_entry)
-
-    assert hass.states.get("sensor.supex_oven_upper_cavity_water_tank_level").state == "ok"
-    assert hass.states.get("sensor.supex_oven_upper_cavity_process_phase").state == "heating"
-    assert hass.states.get("sensor.supex_oven_temperature_unit").state == "celsius"

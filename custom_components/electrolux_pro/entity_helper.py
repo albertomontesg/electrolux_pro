@@ -1,6 +1,7 @@
 """Contains entity helper methods."""
 
 from collections.abc import Callable
+from typing import Any
 
 from electrolux_group_developer_sdk.client.appliances.appliance_data import (
     ApplianceData,
@@ -21,15 +22,14 @@ async def async_setup_entities_helper(
     async_add_entities: AddConfigEntryEntitiesCallback,
     build_entities_fn: Callable[
         [ApplianceData, dict[str, ElectroluxDataUpdateCoordinator]],
-        list[ElectroluxBaseEntity],
+        list[ElectroluxBaseEntity[Any]],
     ],
 ) -> None:
     """Provide async_setup_entry helper."""
-
     appliances: list[ApplianceData] = entry.runtime_data.appliances
     coordinators = entry.runtime_data.coordinators
 
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     for appliance_data in appliances:
         entities.extend(build_entities_fn(appliance_data, coordinators))
@@ -37,7 +37,7 @@ async def async_setup_entities_helper(
     async_add_entities(entities)
 
     # Listen for new/removed appliances
-    async def _new_appliance(appliance_data: ApplianceData):
+    async def _new_appliance(appliance_data: ApplianceData) -> None:
         new_entities = build_entities_fn(appliance_data, coordinators)
         if new_entities:
             async_add_entities(new_entities)

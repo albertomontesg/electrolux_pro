@@ -7,7 +7,8 @@ from electrolux_group_developer_sdk.client.appliances.appliance_data import (
     ApplianceData,
 )
 
-from homeassistant.components.fan import FanEntity, FanEntityFeature
+from homeassistant.components.fan import FanEntity
+from homeassistant.components.fan.const import FanEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -29,11 +30,11 @@ PARALLEL_UPDATES = 1
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, APAppliance):
         entities.append(
@@ -140,8 +141,8 @@ class AirPurifierFanEntity(ElectroluxBaseEntity[APAppliance], FanEntity):
 
     def _get_speed_range(self) -> tuple[int, int]:
         """Return the supported fan speed ranges."""
-        min_range = self._appliance_data.get_supported_min_fan_speed()
-        max_range = self._appliance_data.get_supported_max_fan_speed()
+        min_range: int | None = self._appliance_data.get_supported_min_fan_speed()
+        max_range: int | None = self._appliance_data.get_supported_max_fan_speed()
 
         if min_range is None or max_range is None:
             return (0, 0)
@@ -200,13 +201,12 @@ class AirPurifierFanEntity(ElectroluxBaseEntity[APAppliance], FanEntity):
             )
         else:
             commands.append(self._appliance_data.get_turn_on_command())
-        if percentage is not None:
-            if preset_mode not in ["smart", "auto"]:
-                commands.append(
-                    self._appliance_data.get_fan_speed_command(
-                        self._percentage_to_fan_speed(percentage)
-                    )
+        if percentage is not None and preset_mode not in ["smart", "auto"]:
+            commands.append(
+                self._appliance_data.get_fan_speed_command(
+                    self._percentage_to_fan_speed(percentage)
                 )
+            )
         for command in commands:
             await self.coordinator.send_command(command, refresh=False)
         await self.coordinator.async_refresh()

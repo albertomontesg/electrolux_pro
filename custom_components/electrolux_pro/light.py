@@ -17,12 +17,11 @@ from electrolux_group_developer_sdk.feature_constants import (
     LIGHT_INTENSITY,
 )
 
-from homeassistant.components.light import (
+from homeassistant.components.light import LightEntity, LightEntityDescription
+from homeassistant.components.light.const import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_TEMP_KELVIN,
     ColorMode,
-    LightEntity,
-    LightEntityDescription,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -201,11 +200,11 @@ STRUCTURED_OVEN_LIGHTS: tuple[ElectroluxSubmoduleLightDescription[SOAppliance], 
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, HDAppliance):
         entities.extend(
@@ -356,21 +355,13 @@ class ElectroluxLight[T: ApplianceData](ElectroluxBaseLight[T]):
     def _get_turn_on_commands(
         self, brightness: int | None, color_temp: int | None
     ) -> list[dict[str, Any]]:
-        description = self.entity_description
-        if description.turn_on_command_fn is None:
-            return []
-
-        return description.turn_on_command_fn(
+        return self.entity_description.turn_on_command_fn(
             self._appliance_data, brightness, color_temp
         )
 
     @override
     def _get_turn_off_commands(self) -> list[dict[str, Any]]:
-        description = self.entity_description
-        if description.turn_off_command_fn is None:
-            return []
-
-        return description.turn_off_command_fn(self._appliance_data)
+        return self.entity_description.turn_off_command_fn(self._appliance_data)
 
 
 class ElectroluxSubmoduleLight[T: ApplianceData](ElectroluxBaseLight[T]):
@@ -437,21 +428,15 @@ class ElectroluxSubmoduleLight[T: ApplianceData](ElectroluxBaseLight[T]):
     def _get_turn_on_commands(
         self, brightness: int | None, color_temp: int | None
     ) -> list[dict[str, Any]]:
-        description = self.entity_description
-        if description.turn_on_command_fn is None:
-            return []
-
-        return description.turn_on_command_fn(
+        return self.entity_description.turn_on_command_fn(
             self._appliance_data, brightness, color_temp, self._submodule
         )
 
     @override
     def _get_turn_off_commands(self) -> list[dict[str, Any]]:
-        description = self.entity_description
-        if description.turn_off_command_fn is None:
-            return []
-
-        return description.turn_off_command_fn(self._appliance_data, self._submodule)
+        return self.entity_description.turn_off_command_fn(
+            self._appliance_data, self._submodule
+        )
 
 
 def _map_to_kelvin(color_temp: int | None) -> int | None:

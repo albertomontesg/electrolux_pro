@@ -224,11 +224,11 @@ ELECTROLUX_DRYER_EXTRA_BUTTONS: tuple[
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, (WMAppliance, WDAppliance, TDAppliance, DWAppliance)):
         entities.extend(

@@ -35,7 +35,7 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 @pytest.fixture(autouse=True)
 def mock_bluetooth_adapters() -> Generator[None]:
     """Avoid patching removed habluetooth.util.recover_adapter on habluetooth>=10."""
-    yield
+    return
 
 
 @pytest.fixture

@@ -8,14 +8,15 @@ from electrolux_group_developer_sdk.client.client_exception import (
     ApplianceClientException,
 )
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    snapshot_platform,
+)
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.vacuum import (
-    DOMAIN as VACUUM_DOMAIN,
-)
-from homeassistant.const import Platform, ATTR_ENTITY_ID
+from homeassistant.components.vacuum import DOMAIN as VACUUM_DOMAIN
+from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceValidationError
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er

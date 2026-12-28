@@ -38,7 +38,6 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Handle the initial step of the config flow."""
-
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -71,14 +70,12 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
         """Perform reauthentication upon an API error."""
-
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Dialog that informs the user that reauthentication is required."""
-
         errors: dict[str, str] = {}
 
         if user_input:

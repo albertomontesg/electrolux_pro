@@ -1,4 +1,5 @@
-"""Dedicated Electrolux Cloud service hub device and connectivity sensors.
+"""
+Dedicated Electrolux Cloud service hub device and connectivity sensors.
 
 Isolated in its own module so core appliance platforms remain cleanly
 upstream-mergeable to Home Assistant Core.
@@ -11,10 +12,10 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, override
 
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
+from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, override
 from electrolux_group_developer_sdk.client.appliances.appliance_data import (
     ApplianceData,
 )
+from electrolux_group_developer_sdk.client.dto.appliance_state import ApplianceState
 
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -80,7 +81,7 @@ class ElectroluxBaseEntity[T: ApplianceData](
     @override
     def _handle_coordinator_update(self) -> None:
         """When the coordinator updates."""
-        appliance_state = self.coordinator.data
+        appliance_state: ApplianceState | None = self.coordinator.data
         if appliance_state is None:
             _LOGGER.warning("Appliance %s not found in update", self._appliance_id)
             return

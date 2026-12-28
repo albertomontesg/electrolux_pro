@@ -61,7 +61,6 @@ PLATFORMS = [
 
 async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> bool:
     """Set up Electrolux integration entry."""
-
     session = async_get_clientsession(hass)
     token_manager = create_token_manager(hass, entry)
     client = ApplianceClient(
@@ -304,7 +303,7 @@ async def _check_for_new_devices(
 
 
 async def fetch_appliance_data(client: ApplianceClient) -> list[ApplianceData]:
-    """Helper method to retrieve all the appliances data from the Electrolux APIs."""
+    """Retrieve all appliance data from the Electrolux APIs."""
     try:
         appliances = await client.get_appliance_data()
     except ApplianceClientException as e:

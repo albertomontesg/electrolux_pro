@@ -18,9 +18,8 @@ from homeassistant.components.vacuum import (
     Segment,
     StateVacuumEntity,
     StateVacuumEntityDescription,
-    VacuumActivity,
-    VacuumEntityFeature,
 )
+from homeassistant.components.vacuum.const import VacuumActivity, VacuumEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -188,7 +187,7 @@ def _get_clean_segments_command_cybele(
     )
 
 
-VACUUM_DESCRIPTIONS: tuple[ElectroluxVacuumDescription, ...] = (
+VACUUM_DESCRIPTIONS: tuple[ElectroluxVacuumDescription[RVCAppliance], ...] = (
     ElectroluxVacuumDescription(
         key="700series", translation_key="rvc", exists_fn=_is_700series_vacuum
     ),
@@ -221,11 +220,11 @@ VACUUM_DESCRIPTIONS: tuple[ElectroluxVacuumDescription, ...] = (
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, RVCAppliance):
         entities.extend(
@@ -328,7 +327,7 @@ class RvcEntity(ElectroluxBaseEntity[RVCAppliance], StateVacuumEntity):
         return VACUUM_ACTIVITY_MAP.get(reported_value, VacuumActivity.IDLE)
 
     def _get_current_mode(self) -> str | None:
-        raw_mode = self._appliance_data.get_current_mode()
+        raw_mode: str | int | None = self._appliance_data.get_current_mode()
         if raw_mode is None:
             return None
 
@@ -449,7 +448,9 @@ class RvcEntity(ElectroluxBaseEntity[RVCAppliance], StateVacuumEntity):
                 self.coordinator.client, self._appliance_id
             )
         except ApplianceClientException:
-            _LOGGER.error("Failed to get segments for appliance %s", self._appliance_id)
+            _LOGGER.exception(
+                "Failed to get segments for appliance %s", self._appliance_id
+            )
             return
 
         if not _is_same_segments(segments, self.last_seen_segments):

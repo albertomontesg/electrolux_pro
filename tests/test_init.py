@@ -1,6 +1,7 @@
 """Unit test for Electrolux init flow."""
 
-from unittest.mock import AsyncMock
+from datetime import timedelta
+from unittest.mock import AsyncMock, patch
 
 from electrolux_group_developer_sdk.client.appliance_data_factory import (
     appliance_data_factory,
@@ -18,14 +19,22 @@ from electrolux_group_developer_sdk.client.failed_connection_exception import (
     FailedConnectionException,
 )
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.electrolux_pro import ElectroluxData
+from custom_components.electrolux_pro import (
+    ElectroluxData,
+    async_remove_config_entry_device,
+)
 from custom_components.electrolux_pro.const import DOMAIN
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 from . import (
     APPLIANCE_FIXTURES,
@@ -145,7 +154,8 @@ async def test_check_for_dynamic_devices(
     set_appliance_fixture_mock(new_appliance_fixture)
 
     event_stream_call_args = mock_appliance_client.start_event_stream.call_args.args
-    assert event_stream_call_args is not None and len(event_stream_call_args) > 0, (
+    assert event_stream_call_args is not None
+    assert len(event_stream_call_args) > 0, (
         "start_event_stream method called without any callbacks specified"
     )
 
@@ -279,8 +289,6 @@ async def test_remove_config_entry_device(
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """Test async_remove_config_entry_device protects hub & active devices, allows stale removal."""
-    from custom_components.electrolux_pro import async_remove_config_entry_device
-
     await setup_integration(hass, mock_config_entry)
 
     hub_device = device_registry.async_get_device_by_identifier(
@@ -311,10 +319,6 @@ async def test_periodic_device_reconciliation(
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """Test periodic reconciliation adds/removes devices even while SSE stays open."""
-    from datetime import timedelta
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
-    from homeassistant.util import dt as dt_util
-
     old_fixture = "fenix_oven"
     old_id = "900412569_00:43319382-443E0748CCD4"
     new_fixture = "pux_oven"
@@ -393,9 +397,6 @@ async def test_setup_injects_ha_websession(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test setup injects HA's shared aiohttp ClientSession into SDK classes."""
-    from unittest.mock import patch
-    from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
     expected_session = async_get_clientsession(hass)
     with (
         patch(
@@ -408,3 +409,30 @@ async def test_setup_injects_ha_websession(
 
     assert tm_cls.call_args.kwargs["session"] is expected_session
     assert client_cls.call_args.kwargs["session"] is expected_session
+
+
+@pytest.mark.parametrize("appliance_fixture", ["fenix_oven"])
+async def test_coordinator_refresh_failure_and_recovery(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test coordinator updates cloud_status on refresh errors and recovers cleanly."""
+    await setup_integration(hass, mock_config_entry)
+    appliance_id = "900412569_00:43319382-443E0748CCD4"
+    coordinator = mock_config_entry.runtime_data.coordinators[appliance_id]
+
+    appliances.get_appliance_state.side_effect = ApplianceClientException(status=503)
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success is False
+    assert mock_config_entry.runtime_data.cloud_status.api_connected is False
+
+    appliances.get_appliance_state.side_effect = ValueError("bad payload")
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success is False
+
+    appliances.get_appliance_state.side_effect = None
+    appliances.get_appliance_state.return_value = load_appliance_state("fenix_oven")
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success is True
+    assert mock_config_entry.runtime_data.cloud_status.api_connected is True

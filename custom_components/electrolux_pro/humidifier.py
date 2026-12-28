@@ -8,9 +8,9 @@ from electrolux_group_developer_sdk.client.appliances.appliance_data import (
 )
 from electrolux_group_developer_sdk.client.appliances.dh_appliance import DHAppliance
 
-from homeassistant.components.humidifier import (
+from homeassistant.components.humidifier import HumidifierEntity
+from homeassistant.components.humidifier.const import (
     HumidifierDeviceClass,
-    HumidifierEntity,
     HumidifierEntityFeature,
 )
 from homeassistant.core import HomeAssistant
@@ -28,11 +28,11 @@ PARALLEL_UPDATES = 1
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, DHAppliance):
         entities.append(

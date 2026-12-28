@@ -5,7 +5,10 @@ from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    snapshot_platform,
+)
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.climate import (
@@ -16,7 +19,7 @@ from homeassistant.components.climate import (
     FAN_MEDIUM,
     HVACMode,
 )
-from homeassistant.const import Platform, ATTR_ENTITY_ID
+from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 

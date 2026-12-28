@@ -5,23 +5,21 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    snapshot_platform,
+)
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     NumberEntityCapabilityAttribute,
 )
-from homeassistant.const import Platform, ATTR_ENTITY_ID
+from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from . import (
-    get_appliance_id,
-    load_appliance,
-    merge_dict_recursive,
-    setup_integration,
-)
+from . import get_appliance_id, load_appliance, merge_dict_recursive, setup_integration
 
 
 @pytest.fixture(autouse=True)

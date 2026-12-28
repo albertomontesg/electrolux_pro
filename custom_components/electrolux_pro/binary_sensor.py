@@ -35,10 +35,10 @@ from electrolux_group_developer_sdk.feature_constants import (
 )
 
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
+from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -78,7 +78,7 @@ class ElectroluxSubmoduleBinarySensorDescription[T = ApplianceData](
     mapping: dict[Any, bool] | None = None
 
 
-def _connection_state_value_fn(appliance: ApplianceData):
+def _connection_state_value_fn(appliance: ApplianceData) -> str:
     if TYPE_CHECKING:
         assert appliance.state
 
@@ -418,11 +418,11 @@ FREEZER_FRIDGE_ICE_MAKER_EXTRA_CAVITY_ELECTROLUX_SENSORS: tuple[
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(
         appliance_data,

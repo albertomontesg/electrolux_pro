@@ -76,9 +76,10 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
     @property
     def appliance_connected(self) -> bool:
         """Return True if the appliance reports connected to the cloud."""
-        if self.data is None:
+        data: ApplianceState | None = self.data
+        if data is None:
             return False
-        return (self.data.connectionState or "").lower() == "connected"
+        return (data.connectionState or "").lower() == "connected"
 
     def _log_connectivity_transition(self, state: ApplianceState) -> None:
         """Log once when an appliance transitions offline or back online."""
@@ -129,10 +130,9 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
         """Remove all SSE listeners."""
         self.client.remove_all_listeners_by_appliance_id(self._appliance_id)
 
-    def callback_handle_event(self, event: dict) -> None:
+    def callback_handle_event(self, event: dict[str, Any]) -> None:
         """Handle an incoming SSE event. Event will look like: {"userId": "...", "applianceId": "...", "property": "timeToEnd", "value": 720}."""
-
-        current_state = self.data
+        current_state: ApplianceState | None = self.data
         if current_state is None:
             return
 

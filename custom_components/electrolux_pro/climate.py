@@ -16,13 +16,13 @@ from electrolux_group_developer_sdk.constants import (
     APPLIANCE_STATE_OFF,
 )
 
-from homeassistant.components.climate import (
+from homeassistant.components.climate import ClimateEntity
+from homeassistant.components.climate.const import (
     FAN_AUTO,
     FAN_FOCUS,
     FAN_HIGH,
     FAN_LOW,
     FAN_MEDIUM,
-    ClimateEntity,
     ClimateEntityFeature,
     HVACMode,
 )
@@ -183,11 +183,11 @@ def _is_off(mode: str | None) -> bool:
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
     coordinators: dict[str, ElectroluxDataUpdateCoordinator],
-) -> list[ElectroluxBaseEntity]:
+) -> list[ElectroluxBaseEntity[Any]]:
     """Return all entities for a single appliance."""
     appliance = appliance_data.appliance
     coordinator = coordinators[appliance.applianceId]
-    entities: list[ElectroluxBaseEntity] = []
+    entities: list[ElectroluxBaseEntity[Any]] = []
 
     if isinstance(appliance_data, ACAppliance):
         entities.append(
@@ -269,9 +269,9 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
         """Set climate temperature attributes for HA 2026.10+ and 2026.12+."""
         self._active_temperature_unit = unit
         if _HAS_NATIVE_CLIMATE_TEMP:
-            self._attr_native_temperature_unit = unit  # type: ignore[attr-defined]
-            self._attr_native_current_temperature = current  # type: ignore[attr-defined]
-            self._attr_native_target_temperature = target  # type: ignore[attr-defined]
+            self._attr_native_temperature_unit = unit
+            self._attr_native_current_temperature = current
+            self._attr_native_target_temperature = target
         else:
             self._attr_temperature_unit = unit
             self._attr_current_temperature = current
@@ -280,8 +280,8 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
     def _state_snapshot(self) -> dict[str, Any]:
         """Return a snapshot of the current state."""
         if _HAS_NATIVE_CLIMATE_TEMP:
-            current_temp = self._attr_native_current_temperature  # type: ignore[attr-defined]
-            target_temp = self._attr_native_target_temperature  # type: ignore[attr-defined]
+            current_temp = getattr(self, "_attr_native_current_temperature", None)
+            target_temp = getattr(self, "_attr_native_target_temperature", None)
         else:
             current_temp = self._attr_current_temperature
             target_temp = self._attr_target_temperature

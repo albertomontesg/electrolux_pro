@@ -1,7 +1,7 @@
 """Unit test for Electrolux config flow."""
 
 from collections.abc import Callable
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from electrolux_group_developer_sdk.auth.invalid_credentials_exception import (
     InvalidCredentialsException,
@@ -15,10 +15,11 @@ from electrolux_group_developer_sdk.client.failed_connection_exception import (
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant import config_entries, data_entry_flow
 from custom_components.electrolux_pro.const import CONF_REFRESH_TOKEN, DOMAIN
+from homeassistant import config_entries, data_entry_flow
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_API_KEY
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 valid_user_input = {
     CONF_API_KEY: "test_api_key",
@@ -61,10 +62,6 @@ async def test_config_flow_injects_ha_websession(
     mock_token_manager: AsyncMock,
 ) -> None:
     """Test config flow injects HA's shared aiohttp ClientSession into SDK classes."""
-    from unittest.mock import patch
-
-    from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
     expected_session = async_get_clientsession(hass)
     with (
         patch(
