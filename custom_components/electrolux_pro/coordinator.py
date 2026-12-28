@@ -56,11 +56,14 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
         config_entry: ElectroluxConfigEntry,
         client: ApplianceClient,
         appliance_id: str,
+        *,
+        initial_state: ApplianceState | None = None,
     ) -> None:
         """Initialize."""
         self.client = client
         self._appliance_id = appliance_id
         self._appliance_available: bool | None = None
+        self._initial_state = initial_state
         super().__init__(
             hass,
             _LOGGER,
@@ -98,6 +101,12 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
     @override
     async def _async_update_data(self) -> ApplianceState:
         """Return the current appliance state (SSE keeps it updated)."""
+        if self._initial_state is not None:
+            appliance_state = self._initial_state
+            self._initial_state = None
+            self._log_connectivity_transition(appliance_state)
+            return appliance_state
+
         try:
             appliance_state = await self.client.get_appliance_state(self._appliance_id)
         except ValueError as exception:

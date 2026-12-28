@@ -1,7 +1,9 @@
 """The Electrolux integration."""
 
+import asyncio
 from asyncio import CancelledError
 from collections.abc import Awaitable, Callable
+from datetime import datetime, timedelta
 import logging
 
 from electrolux_group_developer_sdk.auth.token_manager import TokenManager
@@ -24,6 +26,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_time_interval
 
 from .cloud_device import ElectroluxCloudStatus, register_cloud_hub_device
 from .const import CONF_REFRESH_TOKEN, DOMAIN, NEW_APPLIANCE_SIGNAL, USER_AGENT
@@ -36,6 +39,9 @@ from .coordinator import (
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
+
+STARTUP_CONCURRENCY_LIMIT = 4
+DEVICE_RECONCILE_INTERVAL = timedelta(minutes=30)
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -63,40 +69,69 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
     try:
         await client.test_connection()
     except BadCredentialsException as e:
-        raise ConfigEntryAuthFailed("Bad credentials detected.") from e
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN,
+            translation_key="bad_credentials",
+        ) from e
     except FailedConnectionException as e:
-        raise ConfigEntryNotReady("Connection with client failed.") from e
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="connection_failed",
+        ) from e
 
     try:
         appliances = await fetch_appliance_data(client)
     except ApplianceClientException as e:
-        raise ConfigEntryNotReady from e
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="fetch_appliances_failed",
+        ) from e
 
     coordinators: dict[str, ElectroluxDataUpdateCoordinator] = {}
     cloud_status = ElectroluxCloudStatus(api_connected=True, sse_connected=False)
     on_livestream_opening_callback_list: list[Callable[[], Awaitable[None]]] = []
+    reconcile_lock = asyncio.Lock()
 
     async def on_livestream_opened_callback() -> None:
         """Mark SSE stream connected and check for new/removed devices."""
         cloud_status.set_sse_connected(True)
-        await _check_for_new_devices(hass, entry, client)
+        async with reconcile_lock:
+            await _check_for_new_devices(hass, entry, client)
 
     on_livestream_opening_callback_list.append(on_livestream_opened_callback)
 
-    for appliance in appliances:
+    semaphore = asyncio.Semaphore(STARTUP_CONCURRENCY_LIMIT)
+
+    async def _init_coordinator(
+        appliance: ApplianceData,
+    ) -> tuple[str, ElectroluxDataUpdateCoordinator]:
         appliance_id = appliance.appliance.applianceId
         coordinator = ElectroluxDataUpdateCoordinator(
-            hass, entry, client=client, appliance_id=appliance_id
+            hass,
+            entry,
+            client=client,
+            appliance_id=appliance_id,
+            initial_state=appliance.state,
         )
+        async with semaphore:
+            await coordinator.async_config_entry_first_refresh()
+        return appliance_id, coordinator
 
-        await coordinator.async_config_entry_first_refresh()
-
-        # Subscribe this coordinator to its appliance events
-        coordinator.add_client_listener()
-
-        coordinators[appliance_id] = coordinator
-        # Device state is refreshed whenever the SSE connection opens.
-        on_livestream_opening_callback_list.append(coordinator.async_refresh)
+    registered_coordinators: list[ElectroluxDataUpdateCoordinator] = []
+    try:
+        initialized = await asyncio.gather(
+            *(_init_coordinator(appliance) for appliance in appliances)
+        )
+        for appliance_id, coordinator in initialized:
+            coordinator.add_client_listener()
+            registered_coordinators.append(coordinator)
+            coordinators[appliance_id] = coordinator
+            # Device state is refreshed whenever the SSE connection opens.
+            on_livestream_opening_callback_list.append(coordinator.async_refresh)
+    except Exception:
+        for coordinator in registered_coordinators:
+            coordinator.remove_client_listeners()
+        raise
 
     async def _run_event_stream() -> None:
         """Run the SSE event stream and mark disconnected when it terminates."""
@@ -123,8 +158,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
         hub_device_id=hub_device.id,
     )
 
+    async def _periodic_device_reconcile(_now: datetime) -> None:
+        """Periodically reconcile added/removed appliances even if SSE stays open."""
+        async with reconcile_lock:
+            try:
+                await _check_for_new_devices(hass, entry, client)
+            except ApplianceClientException as err:
+                _LOGGER.debug("Periodic device reconciliation failed: %s", err)
+
+    entry.async_on_unload(
+        async_track_time_interval(
+            hass,
+            _periodic_device_reconcile,
+            DEVICE_RECONCILE_INTERVAL,
+            cancel_on_shutdown=True,
+        )
+    )
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    return True
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    config_entry: ElectroluxConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Allow manual removal of stale appliance devices that are no longer active."""
+    active_ids = set(config_entry.runtime_data.coordinators.keys())
+    for domain, identifier in device_entry.identifiers:
+        if domain != DOMAIN:
+            continue
+        if identifier == config_entry.entry_id or identifier in active_ids:
+            return False
     return True
 
 

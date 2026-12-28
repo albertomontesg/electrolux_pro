@@ -1007,11 +1007,20 @@
     "authorization_failed": {
       "message": "The request failed authorization. Please retry the action, and if the problem persists, reconfigure the integration."
     },
+    "bad_credentials": {
+      "message": "Invalid Electrolux credentials detected. Please reauthenticate the integration."
+    },
     "command_validation_failed": {
       "message": "The requested command could not be executed because it failed validation. Please check the command parameters and try again."
     },
+    "connection_failed": {
+      "message": "Failed to connect to the Electrolux Cloud API. Home Assistant will retry automatically."
+    },
     "fan_speed_not_available": {
       "message": "The fan speed could not be set, because the appliance is in a mode that does not allow manual fan speed adjustment."
+    },
+    "fetch_appliances_failed": {
+      "message": "Failed to fetch appliances from the Electrolux Cloud API. Home Assistant will retry automatically."
     },
     "generic_error": {
       "message": "An unexpected error occurred. Please try again later."

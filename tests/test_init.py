@@ -257,3 +257,130 @@ async def test_incomplete_appliance_not_removed(
         (DOMAIN, appliance_id), mock_config_entry.entry_id
     )
     assert appliance_id in mock_config_entry.runtime_data.coordinators
+
+
+@pytest.mark.parametrize("appliance_fixture", ["fenix_oven"])
+async def test_startup_reuses_initial_state_without_redundant_fetch(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test startup reuses initial snapshot from get_appliance_data without calling get_appliance_state."""
+    await setup_integration(hass, mock_config_entry)
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    appliances.get_appliance_state.assert_not_called()
+
+
+@pytest.mark.parametrize("appliance_fixture", ["fenix_oven"])
+async def test_remove_config_entry_device(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Test async_remove_config_entry_device protects hub & active devices, allows stale removal."""
+    from custom_components.electrolux_pro import async_remove_config_entry_device
+
+    await setup_integration(hass, mock_config_entry)
+
+    hub_device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, mock_config_entry.entry_id), mock_config_entry.entry_id
+    )
+    assert hub_device is not None
+    assert await async_remove_config_entry_device(hass, mock_config_entry, hub_device) is False
+
+    active_id = "900412569_00:43319382-443E0748CCD4"
+    active_device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, active_id), mock_config_entry.entry_id
+    )
+    assert active_device is not None
+    assert await async_remove_config_entry_device(hass, mock_config_entry, active_device) is False
+
+    stale_device = device_registry.async_get_or_create(
+        config_entry_id=mock_config_entry.entry_id,
+        identifiers={(DOMAIN, "stale_removed_appliance_id")},
+        name="Stale Appliance",
+    )
+    assert await async_remove_config_entry_device(hass, mock_config_entry, stale_device) is True
+
+
+async def test_periodic_device_reconciliation(
+    hass: HomeAssistant,
+    mock_appliance_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Test periodic reconciliation adds/removes devices even while SSE stays open."""
+    from datetime import timedelta
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+    from homeassistant.util import dt as dt_util
+
+    old_fixture = "fenix_oven"
+    old_id = "900412569_00:43319382-443E0748CCD4"
+    new_fixture = "pux_oven"
+    new_id = "949288049_00:11112225-443E076A37D6"
+
+    def _make_data(name: str) -> ApplianceData:
+        return appliance_data_factory(
+            appliance=load_appliance(name),
+            details=load_appliance_details(name),
+            state=load_appliance_state(name),
+        )
+
+    mock_appliance_client.get_appliance_data.return_value = [_make_data(old_fixture)]
+    await setup_integration(hass, mock_config_entry)
+    assert device_registry.async_get_device_by_identifier(
+        (DOMAIN, old_id), mock_config_entry.entry_id
+    )
+
+    mock_appliance_client.get_appliance_data.return_value = [_make_data(new_fixture)]
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
+    await hass.async_block_till_done()
+
+    assert (
+        device_registry.async_get_device_by_identifier(
+            (DOMAIN, old_id), mock_config_entry.entry_id
+        )
+        is None
+    )
+    assert (
+        device_registry.async_get_device_by_identifier(
+            (DOMAIN, new_id), mock_config_entry.entry_id
+        )
+        is not None
+    )
+
+
+async def test_setup_rolls_back_listeners_on_partial_failure(
+    hass: HomeAssistant,
+    mock_appliance_client: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test already-added SSE listeners are rolled back if setup fails mid-loop."""
+    app1 = appliance_data_factory(
+        appliance=load_appliance("fenix_oven"),
+        details=load_appliance_details("fenix_oven"),
+        state=load_appliance_state("fenix_oven"),
+    )
+    app2 = appliance_data_factory(
+        appliance=load_appliance("pux_oven"),
+        details=load_appliance_details("pux_oven"),
+        state=load_appliance_state("pux_oven"),
+    )
+    mock_appliance_client.get_appliance_data.return_value = [app1, app2]
+
+    call_count = 0
+
+    def _fail_second_listener(appliance_id: str, callback: object) -> None:
+        nonlocal call_count
+        call_count += 1
+        if call_count == 2:
+            raise RuntimeError("boom")
+
+    mock_appliance_client.add_listener.side_effect = _fail_second_listener
+
+    await setup_integration(hass, mock_config_entry)
+    assert mock_config_entry.state is ConfigEntryState.SETUP_ERROR
+    mock_appliance_client.remove_all_listeners_by_appliance_id.assert_called_once_with(
+        app1.appliance.applianceId
+    )

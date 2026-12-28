@@ -144,10 +144,12 @@ def appliances(
         appliance_names.extend(APPLIANCE_FIXTURES)
 
     appliance_data_list = []
+    states_by_id: dict[str, ApplianceState] = {}
     for appliance_name in appliance_names:
         appliance = load_appliance(appliance_name)
         details = load_appliance_details(appliance_name)
         state = load_appliance_state(appliance_name)
+        states_by_id[appliance.applianceId] = state
 
         appliance_data = appliance_data_factory(
             appliance=appliance,
@@ -169,5 +171,8 @@ def appliances(
             )
 
     mock_appliance_client.get_appliance_data.return_value = appliance_data_list
+    mock_appliance_client.get_appliance_state.side_effect = lambda appliance_id: (
+        states_by_id.get(appliance_id) or load_appliance_state(get_fixture_name(appliance_id))
+    )
 
     return mock_appliance_client
