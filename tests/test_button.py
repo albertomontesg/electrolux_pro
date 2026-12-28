@@ -110,6 +110,7 @@ async def test_press(
     appliance_id = get_appliance_id(appliance_fixture)
 
     appliance_state = await appliances.get_appliance_state(appliance_id)
+    appliance_state.connectionState = "connected"
     appliance_state.properties["reported"][state_property] = state_value
 
     appliances.get_appliance_state.side_effect = None
@@ -207,6 +208,7 @@ async def test_press_error(
     appliance_id = get_appliance_id(appliance_fixture)
 
     appliance_state = await appliances.get_appliance_state(appliance_id)
+    appliance_state.connectionState = "connected"
     appliance_state.properties["reported"][state_property] = state_value
 
     appliances.get_appliance_state.side_effect = None
@@ -273,11 +275,17 @@ async def test_command_backend_errors(
     hass: HomeAssistant,
     appliances: AsyncMock,
     mock_config_entry: MockConfigEntry,
+    appliance_fixture: str,
     entity_id: str,
     error: Exception,
     ha_error_reason: str,
 ) -> None:
     """Test generic (non-entity specific) command backend errors."""
+    appliance_id = get_appliance_id(appliance_fixture)
+    appliance_state = await appliances.get_appliance_state(appliance_id)
+    appliance_state.connectionState = "connected"
+    appliances.get_appliance_state.side_effect = None
+    appliances.get_appliance_state.return_value = appliance_state
 
     appliances.send_command.side_effect = error
 
@@ -302,6 +310,12 @@ async def test_command_authorization_failed_starts_reauth(
     status: int,
 ) -> None:
     """Test a rejected command starts reauthentication."""
+    appliance_id = get_appliance_id("tumble_dryer")
+    appliance_state = await appliances.get_appliance_state(appliance_id)
+    appliance_state.connectionState = "connected"
+    appliances.get_appliance_state.side_effect = None
+    appliances.get_appliance_state.return_value = appliance_state
+
     appliances.send_command.side_effect = ApplianceClientException(status=status)
 
     await setup_integration(hass, mock_config_entry)

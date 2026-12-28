@@ -251,7 +251,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'off',
+    'state': 'unavailable',
   })
 # ---
 # name: test_binary_sensor[binary_sensor.ayran_fridge_door-entry]
@@ -302,7 +302,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'off',
+    'state': 'unavailable',
   })
 # ---
 # name: test_binary_sensor[binary_sensor.ayran_ui_lock_mode-entry]
@@ -353,7 +353,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'on',
+    'state': 'unavailable',
   })
 # ---
 # name: test_binary_sensor[binary_sensor.ceiling_hood_auto_switch_off_event-entry]
@@ -810,7 +810,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'on',
+    'state': 'unavailable',
   })
 # ---
 # name: test_binary_sensor[binary_sensor.dryer_ui_lock_mode-entry]
@@ -861,7 +861,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'on',
+    'state': 'unavailable',
   })
 # ---
 # name: test_binary_sensor[binary_sensor.fenix_connection_state-entry]

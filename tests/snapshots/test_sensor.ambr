@@ -178,7 +178,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'running',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.ayran_fridge_appliance_state-entry]
@@ -250,7 +250,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'running',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.ceiling_hood_appliance_state-entry]
@@ -869,7 +869,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'ready_to_start',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.dryer_cycle_phase-entry]
@@ -931,7 +931,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'unknown',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.dryer_end_at-entry]
@@ -982,7 +982,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'unknown',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.dryer_remote_control-entry]
@@ -1046,7 +1046,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'enabled',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.dryer_start_at-entry]
@@ -1097,7 +1097,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'unknown',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.dryer_time_left-entry]
@@ -1155,7 +1155,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': '0.566666666666667',
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor[sensor.fenix_appliance_state-entry]

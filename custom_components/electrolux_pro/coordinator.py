@@ -57,6 +57,7 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
         """Initialize."""
         self.client = client
         self._appliance_id = appliance_id
+        self._appliance_available: bool | None = None
         super().__init__(
             hass,
             _LOGGER,
@@ -65,6 +66,31 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
             update_interval=None,
             always_update=False,
         )
+
+    @property
+    def appliance_connected(self) -> bool:
+        """Return True if the appliance reports connected to the cloud."""
+        if self.data is None:
+            return False
+        return (self.data.connectionState or "").lower() == "connected"
+
+    def _log_connectivity_transition(self, state: ApplianceState) -> None:
+        """Log once when an appliance transitions offline or back online."""
+        is_connected = (state.connectionState or "").lower() == "connected"
+        if self._appliance_available is None:
+            self._appliance_available = is_connected
+            if not is_connected:
+                _LOGGER.warning(
+                    "Appliance %s is unavailable (disconnected)", self._appliance_id
+                )
+        elif self._appliance_available and not is_connected:
+            self._appliance_available = False
+            _LOGGER.warning(
+                "Appliance %s is unavailable (disconnected)", self._appliance_id
+            )
+        elif not self._appliance_available and is_connected:
+            self._appliance_available = True
+            _LOGGER.info("Appliance %s is back online", self._appliance_id)
 
     @override
     async def _async_update_data(self) -> ApplianceState:
@@ -76,6 +102,7 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
         except ApplianceClientException as exception:
             raise UpdateFailed(exception) from exception
         else:
+            self._log_connectivity_transition(appliance_state)
             return appliance_state
 
     def add_client_listener(self) -> None:
@@ -98,6 +125,7 @@ class ElectroluxDataUpdateCoordinator(DataUpdateCoordinator[ApplianceState]):
             event,
         )
 
+        self._log_connectivity_transition(updated_state)
         self.async_set_updated_data(updated_state)
 
     async def send_command(

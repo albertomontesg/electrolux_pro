@@ -57,7 +57,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': '-18',
+    'state': 'unavailable',
   })
 # ---
 # name: test_number[number.ayran_fridge_target_temperature-entry]
@@ -118,7 +118,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': '4',
+    'state': 'unavailable',
   })
 # ---
 # name: test_number[number.fenix_target_temperature-entry]

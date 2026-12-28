@@ -46,6 +46,7 @@ class ElectroluxBaseEntity[T: ApplianceData](
         self._attr_unique_id = f"{appliance_id}_{unique_id_suffix}"
         self._appliance_id = appliance_id
         self._appliance_capabilities = appliance_data.details.capabilities
+        self._last_available: bool | None = None
 
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, appliance_id)},
@@ -54,6 +55,12 @@ class ElectroluxBaseEntity[T: ApplianceData](
             model=appliance_info.model,
             serial_number=appliance_info.serialNumber,
         )
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Return True if coordinator and appliance are available."""
+        return super().available and self.coordinator.appliance_connected
 
     @override
     async def async_added_to_hass(self) -> None:
@@ -77,6 +84,9 @@ class ElectroluxBaseEntity[T: ApplianceData](
         # Update state
         self._appliance_data.update_state(appliance_state)
         state_changed = self._update_attr_state()
+        current_available = self.available
+        availability_changed = self._last_available != current_available
+        self._last_available = current_available
 
-        if state_changed:
+        if state_changed or availability_changed:
             self.async_write_ha_state()

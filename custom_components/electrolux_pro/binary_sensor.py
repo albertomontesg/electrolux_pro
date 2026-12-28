@@ -282,7 +282,9 @@ def build_entities_for_appliance(
         ),
     ):
         entities.extend(
-            ElectroluxSensor(appliance_data, coordinator, description)
+            ElectroluxConnectivityBinarySensor(appliance_data, coordinator, description)
+            if description.key == "connection_state"
+            else ElectroluxSensor(appliance_data, coordinator, description)
             for description in GENERAL_ELECTROLUX_SENSORS
         )
 
@@ -402,6 +404,16 @@ class ElectroluxSensor(ElectroluxBaseEntity[T], BinarySensorEntity):
             )
             return None
         return value
+
+
+class ElectroluxConnectivityBinarySensor[T: ApplianceData](ElectroluxSensor[T]):
+    """Connectivity sensor that remains available whenever the cloud API is reachable."""
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Stay available so offline appliances report 'off', not 'unavailable'."""
+        return super(ElectroluxBaseEntity, self).available
 
 
 class ElectroluxSubmoduleSensor(ElectroluxBaseEntity[T], BinarySensorEntity):

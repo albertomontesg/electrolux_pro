@@ -128,6 +128,7 @@ async def test_set_value_temperature(
     appliance_id = load_appliance(appliance_fixture).applianceId
 
     appliance_state = await appliances.get_appliance_state(appliance_id)
+    appliance_state.connectionState = "connected"
     appliance_state.properties["reported"]["temperatureRepresentation"] = temp_unit
 
     appliances.get_appliance_state.side_effect = None

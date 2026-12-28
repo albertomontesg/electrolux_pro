@@ -382,6 +382,7 @@ async def command_test(
     appliance_id = get_appliance_id(appliance_fixture)
 
     state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
     state.properties["reported"] = merge_dict_recursive(
         state.properties["reported"], appliance_state
     )
@@ -482,6 +483,12 @@ async def test_select_command_uses_coordinator_error_handling(
         ApplianceClientException,
     )
     from homeassistant.exceptions import HomeAssistantError
+
+    appliance_id = get_appliance_id("tumble_dryer")
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    appliances.get_appliance_state.side_effect = None
+    appliances.get_appliance_state.return_value = state
 
     await setup_integration(hass, mock_config_entry)
     appliances.send_command.side_effect = ApplianceClientException(
