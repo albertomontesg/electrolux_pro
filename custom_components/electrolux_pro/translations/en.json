@@ -62,6 +62,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "alert": {
+        "name": "Alert"
+      },
       "bottomoven_door_state": {
         "name": "Lower door state"
       },
@@ -72,17 +75,38 @@
           "on": "Inserted"
         }
       },
+      "bottomoven_preheat_complete": {
+        "name": "Lower cavity preheat complete"
+      },
+      "bottomoven_water_tray": {
+        "name": "Lower cavity water tray"
+      },
+      "cleaning_reminder": {
+        "name": "Cleaning reminder"
+      },
       "cloud_api": {
         "name": "API"
       },
       "connection_state": {
         "name": "Connection state"
       },
+      "descaling_reminder": {
+        "name": "Descaling reminder"
+      },
       "door_state": {
         "name": "Door state"
       },
       "drawer_status": {
         "name": "Drawer status"
+      },
+      "dwyw_load_overload_flag": {
+        "name": "DWYW load overload"
+      },
+      "dwyw_wash_load_error": {
+        "name": "DWYW wash load error"
+      },
+      "eco_mode": {
+        "name": "Eco mode"
       },
       "extracavity_door_state": {
         "name": "Extra cavity door"
@@ -130,6 +154,24 @@
       "hood_filter_charcoal_enabled": {
         "name": "Charcoal filter"
       },
+      "maintenance_1_occurred": {
+        "name": "Maintenance due"
+      },
+      "pre_select_last": {
+        "name": "Pre-select last program"
+      },
+      "refresh_program": {
+        "name": "Refresh program"
+      },
+      "remote_notification_pending": {
+        "name": "Remote notification pending"
+      },
+      "rinse_aid_low": {
+        "name": "Rinse aid low"
+      },
+      "salt_missing": {
+        "name": "Salt missing"
+      },
       "sse_stream": {
         "name": "Live stream"
       },
@@ -145,6 +187,12 @@
           "off": "Not inserted",
           "on": "Inserted"
         }
+      },
+      "upperoven_preheat_complete": {
+        "name": "Upper cavity preheat complete"
+      },
+      "upperoven_water_tray": {
+        "name": "Upper cavity water tray"
       }
     },
     "button": {

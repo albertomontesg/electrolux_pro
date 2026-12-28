@@ -4,6 +4,12 @@
       "bottomoven_food_probe_state": {
         "default": "mdi:thermometer-probe"
       },
+      "bottomoven_preheat_complete": {
+        "default": "mdi:thermometer-check"
+      },
+      "cleaning_reminder": {
+        "default": "mdi:spray-bottle"
+      },
       "cloud_api": {
         "default": "mdi:cloud-check-outline",
         "state": {
@@ -11,14 +17,32 @@
           "on": "mdi:cloud-check-outline"
         }
       },
+      "descaling_reminder": {
+        "default": "mdi:water-alert"
+      },
       "drawer_status": {
         "default": "mdi:file-cabinet"
+      },
+      "eco_mode": {
+        "default": "mdi:leaf"
       },
       "food_probe_state": {
         "default": "mdi:thermometer-probe"
       },
       "hood_auto_switch_off_event": {
         "default": "mdi:power-sleep"
+      },
+      "refresh_program": {
+        "default": "mdi:air-filter"
+      },
+      "remote_notification_pending": {
+        "default": "mdi:bell-badge-outline"
+      },
+      "rinse_aid_low": {
+        "default": "mdi:shimmer"
+      },
+      "salt_missing": {
+        "default": "mdi:shaker-outline"
       },
       "sse_stream": {
         "default": "mdi:broadcast-off",
@@ -29,6 +53,9 @@
       },
       "upperoven_food_probe_state": {
         "default": "mdi:thermometer-probe"
+      },
+      "upperoven_preheat_complete": {
+        "default": "mdi:thermometer-check"
       }
     },
     "button": {

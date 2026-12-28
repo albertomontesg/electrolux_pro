@@ -220,6 +220,167 @@ STRUCTURED_OVEN_CAVITY_ELECTROLUX_SENSORS: tuple[
         ),
         mapping={"inserted": True, "not_inserted": False},
     ),
+    ElectroluxSubmoduleBinarySensorDescription(
+        key="water_tray",
+        translation_key="water_tray",
+        device_class=BinarySensorDeviceClass.PLUG,
+        exists_fn=lambda appliance, cavity: (
+            appliance.is_capability_present(cavity, "waterTrayInsertionState")
+            or appliance.get_cavity_water_tray_inserted(cavity) is not None
+        ),
+        value_fn=lambda appliance, cavity: appliance.get_cavity_water_tray_inserted(
+            cavity
+        ),
+    ),
+    ElectroluxSubmoduleBinarySensorDescription(
+        key="preheat_complete",
+        translation_key="preheat_complete",
+        exists_fn=lambda appliance, cavity: (
+            appliance.is_capability_present(cavity, "preheatComplete")
+            or appliance.get_cavity_preheat_complete(cavity) is not None
+        ),
+        value_fn=lambda appliance, cavity: appliance.get_cavity_preheat_complete(
+            cavity
+        ),
+    ),
+)
+
+STRUCTURED_OVEN_ELECTROLUX_SENSORS: tuple[
+    ElectroluxBinarySensorDescription[SOAppliance], ...
+] = (
+    ElectroluxBinarySensorDescription(
+        key="cleaning_reminder",
+        translation_key="cleaning_reminder",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("cleaningReminder")
+            or appliance.get_cleaning_reminder() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_cleaning_reminder(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="descaling_reminder",
+        translation_key="descaling_reminder",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("descalingReminderState")
+            or appliance.get_descaling_reminder() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_descaling_reminder(),
+    ),
+)
+
+TD_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[TDAppliance], ...] = (
+    ElectroluxBinarySensorDescription(
+        key="refresh_program",
+        translation_key="refresh_program",
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("userSelections", "refresh")
+            or appliance.get_refresh_program() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_refresh_program(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="remote_notification_pending",
+        translation_key="remote_notification_pending",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("remoteNotificationPending")
+            or appliance.get_remote_notification_pending() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_remote_notification_pending(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="dwyw_load_overload_flag",
+        translation_key="dwyw_load_overload_flag",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dwywDataToDryer", "tdEcpOverload")
+            or appliance.get_dwyw_load_overload_flag() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_dwyw_load_overload_flag(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="dwyw_wash_load_error",
+        translation_key="dwyw_wash_load_error",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("dwywDataToDryer", "wmLoadError")
+            or appliance.get_dwyw_wash_load_error() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_dwyw_wash_load_error(),
+    ),
+)
+
+DW_ELECTROLUX_SENSORS: tuple[ElectroluxBinarySensorDescription[DWAppliance], ...] = (
+    ElectroluxBinarySensorDescription(
+        key="salt_missing",
+        translation_key="salt_missing",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("alerts") or appliance.is_salt_missing()
+        ),
+        value_fn=lambda appliance: appliance.is_salt_missing(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="rinse_aid_low",
+        translation_key="rinse_aid_low",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("alerts") or appliance.is_rinse_aid_low()
+        ),
+        value_fn=lambda appliance: appliance.is_rinse_aid_low(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="eco_mode",
+        translation_key="eco_mode",
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("miscellaneousState", "ecoMode")
+            or appliance.get_eco_mode() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_eco_mode(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="maintenance_1_occurred",
+        translation_key="maintenance_1_occurred",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present(
+                "applianceCareAndMaintenance0", "1", "occured"
+            )
+            or appliance.get_maintenance_1_occurred() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_maintenance_1_occurred(),
+    ),
+    ElectroluxBinarySensorDescription(
+        key="pre_select_last",
+        translation_key="pre_select_last",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: (
+            appliance.is_capability_present("preSelectLast")
+            or appliance.get_pre_select_last() is not None
+        ),
+        value_fn=lambda appliance: appliance.get_pre_select_last(),
+    ),
+)
+
+ALERT_BINARY_SENSOR_DESCRIPTION = BinarySensorEntityDescription(
+    key="alert",
+    translation_key="alert",
+    device_class=BinarySensorDeviceClass.PROBLEM,
+    entity_category=EntityCategory.DIAGNOSTIC,
 )
 
 REFRIGERATOR_GENERIC_ELECTROLUX_SENSORS: tuple[
@@ -289,6 +450,11 @@ def build_entities_for_appliance(
             for description in GENERAL_ELECTROLUX_SENSORS
         )
 
+    if isinstance(appliance_data, (SOAppliance, TDAppliance, DWAppliance)) or (
+        appliance_data.is_capability_present("alerts")
+    ):
+        entities.append(ElectroluxAlertBinarySensor(appliance_data, coordinator))
+
     if isinstance(appliance_data, HBAppliance):
         entities.extend(
             ElectroluxSensor(appliance_data, coordinator, description)
@@ -319,6 +485,20 @@ def build_entities_for_appliance(
             if description.exists_fn(appliance_data)
         )
 
+    if isinstance(appliance_data, TDAppliance):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in TD_ELECTROLUX_SENSORS
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(appliance_data, DWAppliance):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in DW_ELECTROLUX_SENSORS
+            if description.exists_fn(appliance_data)
+        )
+
     if isinstance(appliance_data, OVAppliance):
         entities.extend(
             ElectroluxSensor(appliance_data, coordinator, description)
@@ -327,6 +507,11 @@ def build_entities_for_appliance(
         )
 
     if isinstance(appliance_data, SOAppliance):
+        entities.extend(
+            ElectroluxSensor(appliance_data, coordinator, description)
+            for description in STRUCTURED_OVEN_ELECTROLUX_SENSORS
+            if description.exists_fn(appliance_data)
+        )
         entities.extend(
             ElectroluxSubmoduleSensor(appliance_data, coordinator, cavity, description)
             for description in STRUCTURED_OVEN_CAVITY_ELECTROLUX_SENSORS
@@ -396,6 +581,9 @@ class ElectroluxSensor(ElectroluxBaseEntity[T], BinarySensorEntity):
         if description.mapping is not None:
             return _map_to_known_value(description.mapping, entity_key, value)
 
+        if value is None:
+            return None
+
         if not isinstance(value, bool):
             _LOGGER.warning(
                 "A non-bool value was detected for a binary sensor of the Electrolux integration. "
@@ -416,6 +604,36 @@ class ElectroluxConnectivityBinarySensor[T: ApplianceData](ElectroluxSensor[T]):
     def available(self) -> bool:
         """Stay available so offline appliances report 'off', not 'unavailable'."""
         return super(ElectroluxBaseEntity, self).available
+
+
+class ElectroluxAlertBinarySensor(ElectroluxBaseEntity[ApplianceData], BinarySensorEntity):
+    """Lean PROBLEM binary sensor exposing only currently active alerts."""
+
+    entity_description = ALERT_BINARY_SENSOR_DESCRIPTION
+
+    def __init__(
+        self,
+        appliance_data: ApplianceData,
+        coordinator: ElectroluxDataUpdateCoordinator,
+    ) -> None:
+        """Initialize the lean alert binary sensor."""
+        super().__init__(appliance_data, coordinator, self.entity_description.key)
+        self._active_alerts: list[str] = []
+        self._attr_is_on = False
+        self._attr_extra_state_attributes: dict[str, list[str]] = {
+            "active_alerts": []
+        }
+
+    @override
+    def _update_attr_state(self) -> bool:
+        alerts = self._appliance_data.get_active_alerts()
+        is_on = bool(alerts)
+        if self._attr_is_on != is_on or self._active_alerts != alerts:
+            self._attr_is_on = is_on
+            self._active_alerts = list(alerts)
+            self._attr_extra_state_attributes = {"active_alerts": list(alerts)}
+            return True
+        return False
 
 
 class ElectroluxSubmoduleSensor(ElectroluxBaseEntity[T], BinarySensorEntity):
@@ -458,6 +676,9 @@ class ElectroluxSubmoduleSensor(ElectroluxBaseEntity[T], BinarySensorEntity):
 
         if description.mapping is not None:
             return _map_to_known_value(description.mapping, entity_key, value)
+
+        if value is None:
+            return None
 
         if not isinstance(value, bool):
             _LOGGER.warning(
