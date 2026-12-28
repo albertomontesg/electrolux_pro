@@ -3,7 +3,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -13,7 +13,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '900402068224000950000000',
       ),
     }),
@@ -33,7 +33,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -43,7 +43,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999011403_00:20220412-443E07022463',
       ),
     }),
@@ -63,7 +63,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -73,7 +73,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '900402423524000511139298',
       ),
     }),
@@ -93,7 +93,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -103,7 +103,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '911438421_03:33109002-443E07338CF5',
       ),
     }),
@@ -123,7 +123,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -133,7 +133,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '912076029_00:20220017-443E071A0CC4',
       ),
     }),
@@ -153,7 +153,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -163,7 +163,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '956006956242000015087076',
       ),
     }),
@@ -183,7 +183,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -193,7 +193,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '1:950011600_00:44709990-C8F742FDB3E7',
       ),
     }),
@@ -213,7 +213,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -223,7 +223,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '950133061_00:98802845-443E07021EF3',
       ),
     }),
@@ -243,7 +243,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -253,7 +253,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '900412569_00:43319382-443E0748CCD4',
       ),
     }),
@@ -273,7 +273,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -283,7 +283,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '925060678_01:12375757-443E071142DA',
       ),
     }),
@@ -303,7 +303,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -313,7 +313,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '900402278332000201139298',
       ),
     }),
@@ -333,7 +333,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -343,7 +343,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999008105_00:99010299-443E074B7A6E',
       ),
     }),
@@ -363,7 +363,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -373,7 +373,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999008120_00:99907833-443E073D986E',
       ),
     }),
@@ -393,7 +393,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -403,7 +403,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '900277470043000491100106',
       ),
     }),
@@ -423,7 +423,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -433,7 +433,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '949288049_00:11112225-443E076A37D6',
       ),
     }),
@@ -453,7 +453,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -463,7 +463,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '944035064_00:27032025-443E073D97B2',
       ),
     }),
@@ -483,7 +483,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -493,7 +493,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999120000_00:74852244-443E0704101F',
       ),
     }),
@@ -513,7 +513,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -523,7 +523,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999007132_50:23300001-443E0733A070',
       ),
     }),
@@ -543,7 +543,7 @@
   DeviceRegistryEntrySnapshot({
     'area_id': None,
     'config_entry_id': <ANY>,
-    'config_subentry_id': None,
+    'config_subentry_id': <ANY>,
     'configuration_url': None,
     'connections': set({
     }),
@@ -553,7 +553,7 @@
     'id': <ANY>,
     'identifiers': set({
       tuple(
-        'electrolux',
+        'electrolux_pro',
         '999007091_50:22002306-443E071A93FA',
       ),
     }),

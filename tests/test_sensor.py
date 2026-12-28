@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import Platform
@@ -38,7 +38,7 @@ DISABLED_ENTITIES: list[str] = [
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.SENSOR]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.SENSOR]):
         yield
 
 

@@ -1,12 +1,15 @@
 {
-  "domain": "electrolux",
-  "name": "Electrolux",
-  "categories": ["appliances_cleaning", "climate"],
-  "codeowners": ["@electrolux-oss"],
+  "domain": "electrolux_pro",
+  "name": "Electrolux Pro",
+  "codeowners": ["@albertomontesg"],
   "config_flow": true,
-  "documentation": "https://www.home-assistant.io/integrations/electrolux",
+  "documentation": "https://github.com/albertomontesg/electrolux_pro",
   "integration_type": "hub",
   "iot_class": "cloud_push",
-  "quality_scale": "bronze",
-  "requirements": ["electrolux-group-developer-sdk==0.7.2"]
+  "issue_tracker": "https://github.com/albertomontesg/electrolux_pro/issues",
+  "quality_scale": "platinum",
+  "requirements": [
+    "https://github.com/albertomontesg/electrolux-group-developer-sdk/releases/download/v0.8.0/electrolux_group_developer_sdk-0.8.0-py3-none-any.whl"
+  ],
+  "version": "1.0.0"
 }

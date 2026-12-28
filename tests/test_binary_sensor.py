@@ -4,7 +4,7 @@ from collections.abc import Generator
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import Platform
@@ -18,7 +18,7 @@ from . import setup_integration
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
     with patch(
-        "homeassistant.components.electrolux.PLATFORMS", [Platform.BINARY_SENSOR]
+        "custom_components.electrolux_pro.PLATFORMS", [Platform.BINARY_SENSOR]
     ):
         yield
 

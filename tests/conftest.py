@@ -1,7 +1,7 @@
 """Common fixtures for the electrolux tests."""
 
 from collections.abc import Generator
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, PropertyMock, patch
 
 from electrolux_group_developer_sdk.client.appliance_data_factory import (
     appliance_data_factory,
@@ -9,9 +9,9 @@ from electrolux_group_developer_sdk.client.appliance_data_factory import (
 from electrolux_group_developer_sdk.client.dto.appliance_state import ApplianceState
 from electrolux_group_developer_sdk.client.dto.email import Email
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.components.electrolux.const import CONF_REFRESH_TOKEN, DOMAIN
+from custom_components.electrolux_pro.const import CONF_REFRESH_TOKEN, DOMAIN
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
@@ -27,11 +27,32 @@ from . import (
 )
 
 
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Enable custom integrations in all tests."""
+
+
+@pytest.fixture(autouse=True)
+def mock_bluetooth_adapters() -> Generator[None]:
+    """Avoid patching removed habluetooth.util.recover_adapter on habluetooth>=10."""
+    yield
+
+
+@pytest.fixture
+def entity_registry_enabled_by_default() -> Generator[None]:
+    """Enable all entities in the entity registry by default for tests."""
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default",
+        PropertyMock(return_value=True),
+    ):
+        yield
+
+
 @pytest.fixture
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Override async_setup_entry."""
     with patch(
-        "homeassistant.components.electrolux.async_setup_entry", return_value=True
+        "custom_components.electrolux_pro.async_setup_entry", return_value=True
     ) as mock_setup_entry:
         yield mock_setup_entry
 
@@ -64,11 +85,11 @@ def mock_appliance_client() -> Generator[AsyncMock]:
     """Mock the Electrolux Group Developer SDK client."""
     with (
         patch(
-            "homeassistant.components.electrolux.ApplianceClient",
+            "custom_components.electrolux_pro.ApplianceClient",
             autospec=True,
         ) as mock_client,
         patch(
-            "homeassistant.components.electrolux.config_flow.ApplianceClient",
+            "custom_components.electrolux_pro.config_flow.ApplianceClient",
             new=mock_client,
         ),
     ):
@@ -89,11 +110,11 @@ def mock_token_manager() -> Generator[AsyncMock]:
     """Mock the Electrolux Group Developer SDK token manager."""
     with (
         patch(
-            "homeassistant.components.electrolux.TokenManager",
+            "custom_components.electrolux_pro.TokenManager",
             autospec=True,
         ) as mock_token_manager,
         patch(
-            "homeassistant.components.electrolux.config_flow.TokenManager",
+            "custom_components.electrolux_pro.config_flow.TokenManager",
             new=mock_token_manager,
         ),
     ):

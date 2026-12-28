@@ -1,0 +1,75 @@
+[project]
+name = "electrolux-pro"
+version = "1.0.0"
+description = "Platinum-grade standalone Home Assistant HACS integration for Electrolux, AEG, and Frigidaire smart appliances"
+readme = "README.md"
+requires-python = ">=3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=custom_components/electrolux_pro --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = false
+source = ["custom_components/electrolux_pro"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 95
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+show_error_codes = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_any_generics = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+ignore_missing_imports = false
+follow_imports = "silent"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "B",
+    "C4",
+    "D",
+    "E",
+    "F",
+    "I",
+    "PERF",
+    "PIE",
+    "PL",
+    "PT",
+    "RET",
+    "RUF",
+    "SIM",
+    "TRY",
+    "UP",
+    "W",
+]
+ignore = [
+    "D203",
+    "D212",
+    "E501",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PLR2004",
+    "TRY003",
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components.electrolux_pro", "homeassistant"]
+combine-as-imports = true
+split-on-trailing-comma = false

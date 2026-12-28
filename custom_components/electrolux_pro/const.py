@@ -2,11 +2,11 @@
 
 from homeassistant.const import UnitOfTemperature, __version__ as HA_VERSION
 
-DOMAIN = "electrolux"
+DOMAIN = "electrolux_pro"
 
 CONF_REFRESH_TOKEN = "refresh_token"
 
-NEW_APPLIANCE_SIGNAL = "electrolux_new_appliance"
+NEW_APPLIANCE_SIGNAL = f"{DOMAIN}_new_appliance"
 
 USER_AGENT = f"HomeAssistant/{HA_VERSION}"
 

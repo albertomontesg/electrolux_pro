@@ -24,10 +24,9 @@ from homeassistant.components.climate import (
     FAN_MEDIUM,
     ClimateEntity,
     ClimateEntityFeature,
-    ClimateServiceArgument,
     HVACMode,
 )
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -38,6 +37,7 @@ from .entity_helper import async_setup_entities_helper
 from .util import round_to_multiple_of_step
 
 _LOGGER = logging.getLogger(__name__)
+_HAS_NATIVE_CLIMATE_TEMP = hasattr(ClimateEntity, "native_temperature_unit")
 
 ELECTROLUX_TO_HA_MODES = {
     "HEAT": HVACMode.HEAT,
@@ -249,9 +249,8 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
         self._attr_hvac_modes = self._get_hvac_supported_mode()
         self._attr_fan_modes = self._get_fan_supported_mode()
 
-        self._attr_native_temperature_unit = UnitOfTemperature.CELSIUS
-        self._attr_native_current_temperature = None
-        self._attr_native_target_temperature = None
+        self._active_temperature_unit: UnitOfTemperature = UnitOfTemperature.CELSIUS
+        self._set_temperature_attrs(UnitOfTemperature.CELSIUS, None, None)
         self._attr_target_temperature_step = (
             self._appliance_data.get_supported_step_temp()
         )
@@ -260,14 +259,37 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
         self._attr_hvac_mode = None
         self._attr_fan_mode = None
 
+    def _set_temperature_attrs(
+        self,
+        unit: UnitOfTemperature,
+        current: float | None,
+        target: float | None,
+    ) -> None:
+        """Set climate temperature attributes for HA 2026.10+ and 2026.12+."""
+        self._active_temperature_unit = unit
+        if _HAS_NATIVE_CLIMATE_TEMP:
+            self._attr_native_temperature_unit = unit  # type: ignore[attr-defined]
+            self._attr_native_current_temperature = current  # type: ignore[attr-defined]
+            self._attr_native_target_temperature = target  # type: ignore[attr-defined]
+        else:
+            self._attr_temperature_unit = unit
+            self._attr_current_temperature = current
+            self._attr_target_temperature = target
+
     def _state_snapshot(self) -> dict[str, Any]:
         """Return a snapshot of the current state."""
+        if _HAS_NATIVE_CLIMATE_TEMP:
+            current_temp = self._attr_native_current_temperature  # type: ignore[attr-defined]
+            target_temp = self._attr_native_target_temperature  # type: ignore[attr-defined]
+        else:
+            current_temp = self._attr_current_temperature
+            target_temp = self._attr_target_temperature
         return {
             "hvac_mode": self._attr_hvac_mode,
             "fan_mode": self._attr_fan_mode,
-            "current_temperature": self._attr_native_current_temperature,
-            "target_temperature": self._attr_native_target_temperature,
-            "temperature_unit": self._attr_native_temperature_unit,
+            "current_temperature": current_temp,
+            "target_temperature": target_temp,
+            "temperature_unit": self._active_temperature_unit,
             "min_temp": self._attr_min_temp,
             "max_temp": self._attr_max_temp,
             "target_temperature_step": self._attr_target_temperature_step,
@@ -277,10 +299,14 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
     def _update_attr_state(self) -> bool:
         old_state_snapshot = self._state_snapshot()
 
-        # Set temperature
-        self._attr_native_temperature_unit = self._get_temperature_unit()
-        self._attr_native_current_temperature = self._get_ambient_temperature()
-        self._attr_native_target_temperature = self._get_target_temperature()
+        # Set temperature unit first so ambient/target readers use the active unit
+        unit = self._get_temperature_unit()
+        self._active_temperature_unit = unit
+        self._set_temperature_attrs(
+            unit,
+            self._get_ambient_temperature(),
+            self._get_target_temperature(),
+        )
         self._attr_min_temp = self._appliance_data.get_supported_min_temp()
         self._attr_max_temp = self._appliance_data.get_supported_max_temp()
         self._attr_target_temperature_step = (
@@ -406,7 +432,7 @@ class ElectroluxBaseClimate[T: ACAppliance | DAMACAppliance](
     @override
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the target temperature."""
-        temperature: float | None = kwargs.get(ClimateServiceArgument.TEMPERATURE)
+        temperature: float | None = kwargs.get(ATTR_TEMPERATURE)
         if temperature is None:
             return
 
@@ -438,7 +464,7 @@ class ElectroluxClimateEntity(ElectroluxBaseClimate[ACAppliance], ClimateEntity)
     @override
     def _get_target_temperature(self) -> float | None:
         """Return current target temperature."""
-        if self._attr_native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self._active_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return self._appliance_data.get_current_target_temperature_f()
 
         return self._appliance_data.get_current_target_temperature_c()
@@ -446,7 +472,7 @@ class ElectroluxClimateEntity(ElectroluxBaseClimate[ACAppliance], ClimateEntity)
     @override
     def _get_ambient_temperature(self) -> float | None:
         """Return current ambient temperature."""
-        if self._attr_native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self._active_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return self._appliance_data.get_current_ambient_temperature_f()
 
         return self._appliance_data.get_current_ambient_temperature_c()
@@ -454,7 +480,7 @@ class ElectroluxClimateEntity(ElectroluxBaseClimate[ACAppliance], ClimateEntity)
     @override
     def _get_temperature_command(self, temperature: float) -> dict[str, Any]:
         """Return the command payload to set the temperature."""
-        if self._attr_native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self._active_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return self._appliance_data.get_temperature_f_command(temperature)
 
         return self._appliance_data.get_temperature_c_command(temperature)

@@ -5,16 +5,14 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     NumberEntityCapabilityAttribute,
-    NumberService,
-    NumberServiceArgument,
 )
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -24,7 +22,7 @@ from . import load_appliance, merge_dict_recursive, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.NUMBER]):
         yield
 
 
@@ -141,8 +139,8 @@ async def test_set_value_temperature(
 
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        NumberService.SET_VALUE,
-        {TargetKey.ENTITY_ID: entity_id, NumberServiceArgument.VALUE: command_value},
+        "set_value",
+        {ATTR_ENTITY_ID: entity_id, "value": command_value},
         blocking=True,
     )
     appliances.send_command.assert_called_once_with(

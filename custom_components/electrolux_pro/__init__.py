@@ -51,7 +51,7 @@ PLATFORMS = [
 ]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> None:
+async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> bool:
     """Set up Electrolux integration entry."""
 
     token_manager = create_token_manager(hass, entry)
@@ -111,8 +111,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    return True
 
-async def async_unload_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> None:
+
+async def async_unload_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) -> bool:
     """Unload a config entry."""
     # Remove SSE listeners
     coordinators = entry.runtime_data.coordinators
@@ -127,7 +129,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ElectroluxConfigEntry) 
     except CancelledError:
         _LOGGER.info("SSE stream cancelled for entry %s", entry.entry_id)
 
-    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 def create_token_manager(

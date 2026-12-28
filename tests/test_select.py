@@ -5,15 +5,13 @@ from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.select import (
     DOMAIN as SELECT_DOMAIN,
-    SelectService,
-    SelectServiceArgument,
 )
-from homeassistant.const import STATE_UNKNOWN, Platform, TargetKey
+from homeassistant.const import STATE_UNKNOWN, Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -23,7 +21,7 @@ from . import get_appliance_id, merge_dict_recursive, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.SELECT]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.SELECT]):
         yield
 
 
@@ -121,7 +119,7 @@ async def test_select_dryer_program(
         mock_config_entry,
         entity_id,
         appliance_state,
-        {SelectServiceArgument.OPTION: option},
+        {"option": option},
         commands,
     )
 
@@ -184,7 +182,7 @@ async def test_select_oven_program(
         mock_config_entry,
         entity_id,
         appliance_state,
-        {SelectServiceArgument.OPTION: option},
+        {"option": option},
         commands,
     )
 
@@ -239,7 +237,7 @@ async def test_select_structured_oven_program(
         mock_config_entry,
         entity_id,
         appliance_state,
-        {SelectServiceArgument.OPTION: option},
+        {"option": option},
         commands,
     )
 
@@ -307,7 +305,7 @@ async def test_select_hob(
         mock_config_entry,
         entity_id,
         appliance_state,
-        {SelectServiceArgument.OPTION: option},
+        {"option": option},
         commands,
     )
 
@@ -364,7 +362,7 @@ async def test_select_hood(
         mock_config_entry,
         entity_id,
         appliance_state,
-        {SelectServiceArgument.OPTION: option},
+        {"option": option},
         commands,
     )
 
@@ -395,8 +393,8 @@ async def command_test(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SelectService.SELECT_OPTION,
-        {TargetKey.ENTITY_ID: entity_id} | data,
+        "select_option",
+        {ATTR_ENTITY_ID: entity_id} | data,
         blocking=True,
     )
     assert appliances.send_command.mock_calls == [

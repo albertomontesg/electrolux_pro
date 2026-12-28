@@ -5,15 +5,13 @@ from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.fan import (
     DOMAIN as FAN_DOMAIN,
-    FanService,
-    FanServiceArgument,
 )
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -24,7 +22,7 @@ from . import get_appliance_id, merge_dict_recursive, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.FAN]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.FAN]):
         yield
 
 
@@ -55,7 +53,7 @@ async def test_fan(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_ON,
+            "turn_on",
             {},
             [{"Workmode": "Manual"}],
         ),
@@ -63,26 +61,26 @@ async def test_fan(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_ON,
-            {FanServiceArgument.PRESET_MODE: "auto"},
+            "turn_on",
+            {"preset_mode": "auto"},
             [{"Workmode": "Auto"}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_ON,
-            {FanServiceArgument.PRESET_MODE: "auto", FanServiceArgument.PERCENTAGE: 33},
+            "turn_on",
+            {"preset_mode": "auto", "percentage": 33},
             [{"Workmode": "Auto"}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_ON,
+            "turn_on",
             {
-                FanServiceArgument.PRESET_MODE: "manual",
-                FanServiceArgument.PERCENTAGE: 33,
+                "preset_mode": "manual",
+                "percentage": 33,
             },
             [{"Workmode": "Manual"}, {"Fanspeed": 1}],
         ),
@@ -90,15 +88,15 @@ async def test_fan(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_ON,
-            {FanServiceArgument.PERCENTAGE: 33},
+            "turn_on",
+            {"percentage": 33},
             [{"Workmode": "Manual"}, {"Fanspeed": 1}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {},
-            FanService.TURN_OFF,
+            "turn_off",
             {},
             [{"Workmode": "PowerOff"}],
         ),
@@ -107,40 +105,40 @@ async def test_fan(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 0},
+            "set_percentage",
+            {"percentage": 0},
             [{"Workmode": "PowerOff"}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 1},
+            "set_percentage",
+            {"percentage": 1},
             [{"Fanspeed": 1}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 33},
+            "set_percentage",
+            {"percentage": 33},
             [{"Fanspeed": 1}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 66},
+            "set_percentage",
+            {"percentage": 66},
             [{"Fanspeed": 2}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 100},
+            "set_percentage",
+            {"percentage": 100},
             [{"Fanspeed": 3}],
         ),
         # set preset mode command tests
@@ -148,24 +146,24 @@ async def test_fan(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PRESET_MODE,
-            {FanServiceArgument.PRESET_MODE: "manual"},
+            "set_preset_mode",
+            {"preset_mode": "manual"},
             [{"Workmode": "Manual"}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PRESET_MODE,
-            {FanServiceArgument.PRESET_MODE: "quiet"},
+            "set_preset_mode",
+            {"preset_mode": "quiet"},
             [{"Workmode": "Quiet"}],
         ),
         (
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Manual"},
-            FanService.SET_PRESET_MODE,
-            {FanServiceArgument.PRESET_MODE: "auto"},
+            "set_preset_mode",
+            {"preset_mode": "auto"},
             [{"Workmode": "Auto"}],
         ),
     ],
@@ -198,7 +196,7 @@ async def test_commands(
     await hass.services.async_call(
         FAN_DOMAIN,
         service,
-        {TargetKey.ENTITY_ID: entity_id} | data,
+        {ATTR_ENTITY_ID: entity_id} | data,
         blocking=True,
     )
     assert appliances.send_command.mock_calls == [
@@ -221,8 +219,8 @@ async def test_commands(
             "electrolux_air_purifier",
             "fan.air_purifier_fan",
             {"Workmode": "Auto"},
-            FanService.SET_PERCENTAGE,
-            {FanServiceArgument.PERCENTAGE: 33},
+            "set_percentage",
+            {"percentage": 33},
             "fan_speed_not_available",
         ),
     ],
@@ -256,7 +254,7 @@ async def test_commands_error(
         await hass.services.async_call(
             FAN_DOMAIN,
             service,
-            {TargetKey.ENTITY_ID: entity_id} | data,
+            {ATTR_ENTITY_ID: entity_id} | data,
             blocking=True,
         )
 

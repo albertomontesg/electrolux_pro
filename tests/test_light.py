@@ -5,16 +5,14 @@ from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.light import (
     DOMAIN as LIGHT_DOMAIN,
     LightEntityStateAttribute,
-    LightService,
-    LightServiceArgument,
 )
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -24,7 +22,7 @@ from . import get_appliance_id, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.LIGHT]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.LIGHT]):
         yield
 
 
@@ -54,28 +52,28 @@ async def test_light(
             "hood",
             "light.ceiling_hood_light",
             {"lightIntensity": 0},
-            {LightServiceArgument.BRIGHTNESS: 50},
+            {"brightness": 50},
             [{"lightIntensity": 20}],
         ),
         (
             "hood",
             "light.ceiling_hood_light",
             {"lightIntensity": 70},
-            {LightServiceArgument.BRIGHTNESS: 50},
+            {"brightness": 50},
             [{"lightIntensity": 20}],
         ),
         (
             "hood",
             "light.ceiling_hood_light",
             {"lightIntensity": 70},
-            {LightServiceArgument.COLOR_TEMP_KELVIN: 4000},
+            {"color_temp_kelvin": 4000},
             [{"lightColorTemperature": 42}],
         ),
         (
             "hood",
             "light.ceiling_hood_light",
             {"lightIntensity": 0},
-            {LightServiceArgument.COLOR_TEMP_KELVIN: 4000},
+            {"color_temp_kelvin": 4000},
             [{"lightIntensity": 70}, {"lightColorTemperature": 42}],
         ),
         (
@@ -119,8 +117,8 @@ async def test_turn_on(
 
     await hass.services.async_call(
         LIGHT_DOMAIN,
-        LightService.TURN_ON,
-        {TargetKey.ENTITY_ID: entity_id} | data,
+        "turn_on",
+        {ATTR_ENTITY_ID: entity_id} | data,
         blocking=True,
     )
     assert appliances.send_command.mock_calls == [
@@ -179,8 +177,8 @@ async def test_turn_off(
 
     await hass.services.async_call(
         LIGHT_DOMAIN,
-        LightService.TURN_OFF,
-        {TargetKey.ENTITY_ID: entity_id} | data,
+        "turn_off",
+        {ATTR_ENTITY_ID: entity_id} | data,
         blocking=True,
     )
     assert appliances.send_command.mock_calls == [

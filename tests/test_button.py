@@ -8,12 +8,12 @@ from electrolux_group_developer_sdk.client.client_exception import (
     ApplianceClientException,
 )
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, ButtonService
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.config_entries import SOURCE_REAUTH
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -24,7 +24,7 @@ from . import get_appliance_id, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.BUTTON]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.BUTTON]):
         yield
 
 
@@ -121,8 +121,8 @@ async def test_press(
 
     await hass.services.async_call(
         BUTTON_DOMAIN,
-        ButtonService.PRESS,
-        {TargetKey.ENTITY_ID: entity_id},
+        "press",
+        {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )
     appliances.send_command.assert_called_once_with(
@@ -219,8 +219,8 @@ async def test_press_error(
     with pytest.raises(ServiceValidationError) as exc_info:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            ButtonService.PRESS,
-            {TargetKey.ENTITY_ID: entity_id},
+            "press",
+            {ATTR_ENTITY_ID: entity_id},
             blocking=True,
         )
     assert exc_info.value.translation_key == error_reason
@@ -286,8 +286,8 @@ async def test_command_backend_errors(
     with pytest.raises(HomeAssistantError) as exc_info:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            ButtonService.PRESS,
-            {TargetKey.ENTITY_ID: entity_id},
+            "press",
+            {ATTR_ENTITY_ID: entity_id},
             blocking=True,
         )
     assert exc_info.value.translation_key == ha_error_reason
@@ -309,8 +309,8 @@ async def test_command_authorization_failed_starts_reauth(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            ButtonService.PRESS,
-            {TargetKey.ENTITY_ID: "button.dryer_appliance_start"},
+            "press",
+            {ATTR_ENTITY_ID: "button.dryer_appliance_start"},
             blocking=True,
         )
     await hass.async_block_till_done()

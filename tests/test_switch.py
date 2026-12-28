@@ -5,11 +5,11 @@ from typing import Any
 from unittest.mock import AsyncMock, call, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import Platform, TargetKey
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
+from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -20,7 +20,7 @@ from . import get_appliance_id, merge_dict_recursive, setup_integration
 @pytest.fixture(autouse=True)
 def override_platforms() -> Generator[None]:
     """Override PLATFORMS."""
-    with patch("homeassistant.components.electrolux.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.electrolux_pro.PLATFORMS", [Platform.SWITCH]):
         yield
 
 
@@ -51,7 +51,7 @@ async def test_switch(
             "peacock_hob",
             "switch.peacock_hob_child_lock",
             {},
-            SwitchService.TURN_ON,
+            "turn_on",
             {},
             [{"childLock": True}],
         ),
@@ -85,7 +85,7 @@ async def test_commands(
     await hass.services.async_call(
         SWITCH_DOMAIN,
         service,
-        {TargetKey.ENTITY_ID: entity_id} | data,
+        {ATTR_ENTITY_ID: entity_id} | data,
         blocking=True,
     )
     assert appliances.send_command.mock_calls == [
@@ -108,7 +108,7 @@ async def test_commands(
             "peacock_hob",
             "switch.peacock_hob_child_lock",
             {"remoteControl": "DISABLED"},
-            SwitchService.TURN_ON,
+            "turn_on",
             {},
             "remote_control_disabled",
         ),
@@ -116,7 +116,7 @@ async def test_commands(
             "peacock_hob",
             "switch.peacock_hob_child_lock",
             {"childLock": True},
-            SwitchService.TURN_OFF,
+            "turn_off",
             {},
             "unsupported_operation",
         ),
@@ -151,7 +151,7 @@ async def test_command_errors(
         await hass.services.async_call(
             SWITCH_DOMAIN,
             service,
-            {TargetKey.ENTITY_ID: entity_id} | data,
+            {ATTR_ENTITY_ID: entity_id} | data,
             blocking=True,
         )
     assert exc_info.value.translation_key == error_reason

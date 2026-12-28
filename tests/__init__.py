@@ -2,15 +2,22 @@
 
 from functools import cache
 import json
+from pathlib import Path
 from typing import Any
 
 from electrolux_group_developer_sdk.client.dto.appliance import Appliance
 from electrolux_group_developer_sdk.client.dto.appliance_details import ApplianceDetails
 from electrolux_group_developer_sdk.client.dto.appliance_state import ApplianceState
-from pytest_homeassistant.common import MockConfigEntry, load_fixture
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from homeassistant.components.electrolux.const import DOMAIN
 from homeassistant.core import HomeAssistant
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+
+def load_fixture(filename: str, _domain: str | None = None) -> str:
+    """Load a fixture from tests/fixtures."""
+    return (FIXTURES_DIR / filename).read_text(encoding="utf-8")
 
 APPLIANCE_FIXTURES = [
     "fenix_oven",
@@ -63,31 +70,31 @@ def get_appliance_id(fixture_name: str) -> str:
 
 def load_appliance(appliance_name: str) -> Appliance:
     """Load an Appliance object from a fixture for the given appliance name."""
-    json_string = load_fixture(f"appliances/{appliance_name}.json", DOMAIN)
+    json_string = load_fixture(f"appliances/{appliance_name}.json")
     return Appliance.model_validate_json(json_string)
 
 
 def load_appliance_details(appliance_name: str) -> ApplianceDetails:
     """Load an ApplianceDetails object from a fixture for the given appliance name."""
-    json_string = load_fixture(f"appliance_details/{appliance_name}.json", DOMAIN)
+    json_string = load_fixture(f"appliance_details/{appliance_name}.json")
     return ApplianceDetails.model_validate_json(json_string)
 
 
 def load_appliance_state(appliance_name: str) -> ApplianceState:
     """Load an ApplianceState object from a fixture for the given appliance name."""
-    json_string = load_fixture(f"appliance_states/{appliance_name}.json", DOMAIN)
+    json_string = load_fixture(f"appliance_states/{appliance_name}.json")
     return ApplianceState.model_validate_json(json_string)
 
 
 def load_interactive_maps(appliance_name: str) -> list[dict[str, Any]]:
     """Load interactive maps object from a fixture for the given appliance name."""
-    json_string = load_fixture(f"maps/interactive_maps/{appliance_name}.json", DOMAIN)
+    json_string = load_fixture(f"maps/interactive_maps/{appliance_name}.json")
     return json.loads(json_string)
 
 
 def load_memory_maps(appliance_name: str) -> list[dict[str, Any]]:
     """Load memory maps object from a fixture for the given appliance name."""
-    json_string = load_fixture(f"maps/memory_maps/{appliance_name}.json", DOMAIN)
+    json_string = load_fixture(f"maps/memory_maps/{appliance_name}.json")
     return json.loads(json_string)
 
 
