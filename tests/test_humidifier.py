@@ -193,8 +193,13 @@ async def test_humidifier_state_updates_via_coordinator(
     assert ha_state.attributes["humidity"] == 50
 
     # Simulate empty supported modes fallback
-    appliance_data = mock_config_entry.runtime_data.appliances[appliance_id]
-    appliance_data.details.capabilities.pop("mode", None)
+    entity_comp = hass.data["entity_components"][HUMIDIFIER_DOMAIN]
+    hum_entity = entity_comp.get_entity("humidifier.dehumidifier")
+    assert hum_entity is not None
+    with patch.object(
+        type(hum_entity._appliance_data), "get_supported_modes", return_value=None
+    ):
+        assert hum_entity._get_supported_modes() == []
     state.properties["reported"]["applianceState"] = "RUNNING"
     coordinator.async_set_updated_data(state)
     await hass.async_block_till_done()
