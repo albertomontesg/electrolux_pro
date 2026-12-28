@@ -59,6 +59,12 @@
       }
     },
     "button": {
+      "clear_cycle_personalization": {
+        "default": "mdi:eraser"
+      },
+      "manual_sync": {
+        "default": "mdi:sync"
+      },
       "pause": {
         "default": "mdi:pause"
       },
@@ -73,8 +79,56 @@
       }
     },
     "number": {
+      "anti_crease": {
+        "default": "mdi:hanger"
+      },
+      "bottomoven_delayed_start": {
+        "default": "mdi:timer-sand"
+      },
+      "bottomoven_reminder_time": {
+        "default": "mdi:alarm"
+      },
+      "bottomoven_target_duration": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "bottomoven_target_food_probe_temperature": {
+        "default": "mdi:thermometer-probe"
+      },
+      "delayed_start": {
+        "default": "mdi:timer-sand"
+      },
+      "finish_in": {
+        "default": "mdi:clock-end"
+      },
+      "local_time_offset": {
+        "default": "mdi:clock-edit-outline"
+      },
+      "memory_slot": {
+        "default": "mdi:bookmark-outline"
+      },
+      "rinse_aid_level": {
+        "default": "mdi:shimmer"
+      },
+      "sound_volume": {
+        "default": "mdi:volume-high"
+      },
       "target_temperature": {
         "default": "mdi:thermometer"
+      },
+      "timed_drying": {
+        "default": "mdi:timer-outline"
+      },
+      "upperoven_delayed_start": {
+        "default": "mdi:timer-sand"
+      },
+      "upperoven_reminder_time": {
+        "default": "mdi:alarm"
+      },
+      "upperoven_target_duration": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "upperoven_target_food_probe_temperature": {
+        "default": "mdi:thermometer-probe"
       }
     },
     "select": {

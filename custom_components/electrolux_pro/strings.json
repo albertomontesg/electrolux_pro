@@ -202,6 +202,12 @@
       "bottomoven_stop": {
         "name": "Lower oven stop"
       },
+      "clear_cycle_personalization": {
+        "name": "Clear cycle personalization"
+      },
+      "manual_sync": {
+        "name": "Manual sync"
+      },
       "pause": {
         "name": "Appliance pause"
       },
@@ -250,8 +256,29 @@
       }
     },
     "number": {
+      "anti_crease": {
+        "name": "Anti-crease"
+      },
+      "bottomoven_delayed_start": {
+        "name": "Lower cavity delayed start"
+      },
+      "bottomoven_reminder_time": {
+        "name": "Lower cavity reminder time"
+      },
+      "bottomoven_target_duration": {
+        "name": "Lower cavity target duration"
+      },
+      "bottomoven_target_food_probe_temperature": {
+        "name": "Lower cavity target food probe temperature"
+      },
       "bottomoven_target_temperature": {
         "name": "Lower cavity target temperature"
+      },
+      "delayed_start": {
+        "name": "Delayed start"
+      },
+      "finish_in": {
+        "name": "Finish in"
       },
       "freezer_target_temperature": {
         "name": "Freezer target temperature"
@@ -259,8 +286,35 @@
       "fridge_target_temperature": {
         "name": "Fridge target temperature"
       },
+      "local_time_offset": {
+        "name": "Local time offset"
+      },
+      "memory_slot": {
+        "name": "Memory slot"
+      },
+      "rinse_aid_level": {
+        "name": "Rinse aid level"
+      },
+      "sound_volume": {
+        "name": "Sound volume"
+      },
       "target_temperature": {
         "name": "Target temperature"
+      },
+      "timed_drying": {
+        "name": "Timed drying"
+      },
+      "upperoven_delayed_start": {
+        "name": "Upper cavity delayed start"
+      },
+      "upperoven_reminder_time": {
+        "name": "Upper cavity reminder time"
+      },
+      "upperoven_target_duration": {
+        "name": "Upper cavity target duration"
+      },
+      "upperoven_target_food_probe_temperature": {
+        "name": "Upper cavity target food probe temperature"
       },
       "upperoven_target_temperature": {
         "name": "Upper cavity target temperature"

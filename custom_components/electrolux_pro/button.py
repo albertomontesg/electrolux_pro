@@ -27,6 +27,7 @@ from electrolux_group_developer_sdk.constants import (
 from electrolux_group_developer_sdk.feature_constants import EXECUTE_COMMAND
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -55,6 +56,7 @@ class ElectroluxButtonBaseDescription[T: SupportedAppliance, **P = []](
     exists_fn: Callable[Concatenate[T, P], bool]
     available_fn: Callable[Concatenate[T, P], bool]
     command_fn: Callable[Concatenate[T, P], dict[str, Any]]
+    remote_control_required: bool = True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -187,6 +189,37 @@ ELECTROLUX_SO_OVEN_BUTTONS: tuple[
     ),
 )
 
+ELECTROLUX_MAINTENANCE_BUTTONS: tuple[
+    ElectroluxButtonDescription[SupportedAppliance], ...
+] = (
+    ElectroluxButtonDescription(
+        key="manual_sync",
+        translation_key="manual_sync",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: appliance.is_capability_present("manualSync"),
+        available_fn=lambda appliance: True,
+        command_fn=lambda appliance: appliance.get_manual_sync_command(),
+        remote_control_required=False,
+    ),
+)
+
+ELECTROLUX_DRYER_EXTRA_BUTTONS: tuple[
+    ElectroluxButtonDescription[TDAppliance], ...
+] = (
+    ElectroluxButtonDescription(
+        key="clear_cycle_personalization",
+        translation_key="clear_cycle_personalization",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        exists_fn=lambda appliance: appliance.is_capability_present(
+            "clearCyclePersonalizationCmd"
+        ),
+        available_fn=lambda appliance: True,
+        command_fn=lambda appliance: appliance.get_clear_cycle_personalization_command(),
+    ),
+)
+
 
 def build_entities_for_appliance(
     appliance_data: ApplianceData,
@@ -217,6 +250,23 @@ def build_entities_for_appliance(
             for description in ELECTROLUX_SO_OVEN_BUTTONS
             for cavity in appliance_data.get_supported_cavities()
             if description.exists_fn(appliance_data, cavity)
+        )
+
+    if isinstance(appliance_data, TDAppliance):
+        entities.extend(
+            ElectroluxButton(appliance_data, coordinator, description)
+            for description in ELECTROLUX_DRYER_EXTRA_BUTTONS
+            if description.exists_fn(appliance_data)
+        )
+
+    if isinstance(
+        appliance_data,
+        (WMAppliance, WDAppliance, TDAppliance, DWAppliance, OVAppliance, SOAppliance),
+    ):
+        entities.extend(
+            ElectroluxButton(appliance_data, coordinator, description)
+            for description in ELECTROLUX_MAINTENANCE_BUTTONS
+            if description.exists_fn(appliance_data)
         )
 
     return entities
@@ -279,7 +329,10 @@ class ElectroluxButton[T: SupportedAppliance](ElectroluxBaseButton[T]):
 
     @override
     def _is_command_executable(self) -> None:
-        if self._appliance_data.get_current_remote_control() != "ENABLED":
+        if (
+            self.entity_description.remote_control_required
+            and self._appliance_data.get_current_remote_control() != "ENABLED"
+        ):
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="remote_control_disabled"
             )

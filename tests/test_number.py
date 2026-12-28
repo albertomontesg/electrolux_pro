@@ -16,7 +16,12 @@ from homeassistant.const import Platform, ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from . import load_appliance, merge_dict_recursive, setup_integration
+from . import (
+    get_appliance_id,
+    load_appliance,
+    merge_dict_recursive,
+    setup_integration,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -27,6 +32,7 @@ def override_platforms() -> Generator[None]:
 
 
 @pytest.mark.usefixtures("appliances")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_number(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -272,3 +278,156 @@ async def test_switch_to_fixed_temperature_program(
     assert state.attributes[NumberEntityCapabilityAttribute.MIN] == fixed_temperature
     assert state.attributes[NumberEntityCapabilityAttribute.MAX] == fixed_temperature
     assert state.attributes[NumberEntityCapabilityAttribute.STEP] == 5.0
+
+
+@pytest.mark.parametrize("appliance_fixture", ["tumble_dryer"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_td_extended_numbers_and_timed_drying_lock(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test TD extended numbers including timed_drying unavailable when min == max."""
+    appliance_id = get_appliance_id("tumble_dryer")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities["userSelections/antiCreaseValue"] = {
+        "min": 0,
+        "max": 120,
+        "step": 30,
+        "access": "readwrite",
+    }
+    app_data.details.capabilities["userSelections/dryingTime"] = {
+        "min": 0,
+        "max": 0,
+        "step": 10,
+        "access": "readwrite",
+    }
+    app_data.details.capabilities["startTime"] = {
+        "min": 0,
+        "max": 72000,
+        "step": 1800,
+        "access": "readwrite",
+    }
+    app_data.details.capabilities["stopTime"] = {
+        "min": 0,
+        "max": 72000,
+        "step": 1800,
+        "access": "readwrite",
+    }
+    app_data.details.capabilities["userSelections/memoryId"] = {
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "access": "readwrite",
+    }
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"]["startTime"] = 3600
+    state.properties["reported"]["stopTime"] = 7200
+    state.properties["reported"]["userSelections"].update(
+        {"antiCreaseValue": 60, "dryingTime": 0, "memoryId": 1}
+    )
+
+    await setup_integration(hass, mock_config_entry)
+
+    assert hass.states.get("number.dryer_anti_crease").state == "60"
+    assert hass.states.get("number.dryer_timed_drying").state == "unavailable"
+    assert hass.states.get("number.dryer_delayed_start").state == "3600"
+    assert hass.states.get("number.dryer_finish_in").state == "7200"
+    assert hass.states.get("number.dryer_memory_slot").state == "1"
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        "set_value",
+        {ATTR_ENTITY_ID: "number.dryer_anti_crease", "value": 90},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(
+        appliance_id, {"userSelections": {"antiCreaseValue": 90}}
+    )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["dish_washer"])
+async def test_dw_extended_numbers_clamps_negative_delayed_start(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test DW delayed_start clamps sentinel -1 to 0 and rinse_aid_level sets cleanly."""
+    appliance_id = get_appliance_id("dish_washer")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities["startTime"] = {
+        "min": -1,
+        "max": 86400,
+        "step": 3600,
+        "access": "readwrite",
+    }
+    app_data.details.capabilities["rinseAidLevel"] = {
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "access": "readwrite",
+    }
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"]["startTime"] = -1
+    state.properties["reported"]["rinseAidLevel"] = 4
+
+    await setup_integration(hass, mock_config_entry)
+
+    delayed = hass.states.get("number.dish_washer_delayed_start")
+    assert delayed is not None
+    assert delayed.state == "0"
+    assert delayed.attributes[NumberEntityCapabilityAttribute.MIN] == 0.0
+
+    rinse = hass.states.get("number.dish_washer_rinse_aid_level")
+    assert rinse is not None
+    assert rinse.state == "4"
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        "set_value",
+        {ATTR_ENTITY_ID: "number.dish_washer_rinse_aid_level", "value": 5},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(
+        appliance_id, {"rinseAidLevel": 5}
+    )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_so_extended_numbers(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test SO target_duration, delayed_start, food probe target temp, sound_volume, reminder_time, local_time_offset."""
+    appliance_id = get_appliance_id("supex_structured_oven")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities["soundVolume"] = {"min": 0, "max": 4, "step": 1, "access": "readwrite"}
+    app_data.details.capabilities["applianceLocalTimeOffset"] = {"min": -43200, "max": 50400, "step": 900, "access": "readwrite"}
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"]["soundVolume"] = 3
+    state.properties["reported"]["applianceLocalTimeOffset"] = 3600
+    state.properties["reported"]["upperOven"]["targetDuration"] = 1800
+    state.properties["reported"]["upperOven"]["startTime"] = 600
+    state.properties["reported"]["upperOven"]["reminderTime"] = 300
+    state.properties["reported"]["upperOven"]["targetFoodProbeTemperatureC"] = 68.0
+
+    await setup_integration(hass, mock_config_entry)
+
+    assert hass.states.get("number.supex_oven_sound_volume").state == "3"
+    assert hass.states.get("number.supex_oven_local_time_offset").state == "3600"
+    assert hass.states.get("number.supex_oven_upper_cavity_target_duration").state == "1800"
+    assert hass.states.get("number.supex_oven_upper_cavity_delayed_start").state == "600"
+    assert hass.states.get("number.supex_oven_upper_cavity_reminder_time").state == "300"
+    assert hass.states.get("number.supex_oven_upper_cavity_target_food_probe_temperature").state == "68.0"
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        "set_value",
+        {ATTR_ENTITY_ID: "number.supex_oven_sound_volume", "value": 2},
+        blocking=True,
+    )
+    appliances.send_command.assert_called_once_with(appliance_id, {"soundVolume": 2})

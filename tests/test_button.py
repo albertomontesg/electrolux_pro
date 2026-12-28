@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, call, patch
 
 from electrolux_group_developer_sdk.client.client_exception import (
     ApplianceClientException,
@@ -29,6 +29,7 @@ def override_platforms() -> Generator[None]:
 
 
 @pytest.mark.usefixtures("appliances")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_button(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -333,3 +334,39 @@ async def test_command_authorization_failed_starts_reauth(
     assert len(flows) == 1
     assert flows[0]["context"]["source"] == SOURCE_REAUTH
     assert flows[0]["context"]["entry_id"] == mock_config_entry.entry_id
+
+
+@pytest.mark.parametrize("appliance_fixture", ["tumble_dryer"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_manual_sync_and_clear_cycle_personalization_buttons(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test disabled-by-default manual_sync and clear_cycle_personalization buttons."""
+    appliance_id = get_appliance_id("tumble_dryer")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities["manualSync"] = {"access": "write"}
+    app_data.details.capabilities["clearCyclePersonalizationCmd"] = {"access": "write"}
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"]["remoteControl"] = "ENABLED"
+
+    await setup_integration(hass, mock_config_entry)
+
+    await hass.services.async_call(
+        BUTTON_DOMAIN,
+        "press",
+        {ATTR_ENTITY_ID: "button.dryer_manual_sync"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        BUTTON_DOMAIN,
+        "press",
+        {ATTR_ENTITY_ID: "button.dryer_clear_cycle_personalization"},
+        blocking=True,
+    )
+    assert appliances.send_command.mock_calls == [
+        call(appliance_id, {"manualSync": "SYNC"}),
+        call(appliance_id, {"clearCyclePersonalizationCmd": 0}),
+    ]
