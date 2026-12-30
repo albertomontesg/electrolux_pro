@@ -455,3 +455,107 @@ async def test_reconfigure_mismatched_entry(
 
     assert result["type"] is data_entry_flow.FlowResultType.ABORT
     assert result["reason"] == "unique_id_mismatch"
+
+
+async def test_user_flow_persists_rotated_tokens(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_token_manager: AsyncMock,
+) -> None:
+    """Test rotated tokens from TokenManager callback are saved on create/update."""
+    captured_callback: Callable[[str, str, str], None] | None = None
+
+    def _capture_tm(**kwargs: object) -> AsyncMock:
+        nonlocal captured_callback
+        cb = kwargs.get("on_token_update")
+        assert callable(cb)
+        captured_callback = cb  # type: ignore[assignment]
+        return mock_token_manager
+
+    async def _rotate_on_test() -> None:
+        assert captured_callback is not None
+        captured_callback("rotated_access", "rotated_refresh", "test_api_key")
+
+    appliances.test_connection.side_effect = _rotate_on_test
+
+    with (
+        patch(
+            "custom_components.electrolux_pro.config_flow.ApplianceClient",
+            return_value=appliances,
+        ),
+        patch(
+            "custom_components.electrolux_pro.config_flow.TokenManager",
+            side_effect=_capture_tm,
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input=valid_user_input
+        )
+
+    assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_API_KEY: "test_api_key",
+        CONF_ACCESS_TOKEN: "rotated_access",
+        CONF_REFRESH_TOKEN: "rotated_refresh",
+    }
+
+
+async def test_reauth_and_reconfigure_persist_rotated_tokens(
+    hass: HomeAssistant,
+    mock_appliance_client: AsyncMock,
+    mock_token_manager: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test rotated tokens are saved during reauth and reconfigure flows."""
+    mock_config_entry.add_to_hass(hass)
+    captured_callback: Callable[[str, str, str], None] | None = None
+
+    def _capture_tm(**kwargs: object) -> AsyncMock:
+        nonlocal captured_callback
+        cb = kwargs.get("on_token_update")
+        assert callable(cb)
+        captured_callback = cb  # type: ignore[assignment]
+        return mock_token_manager
+
+    with patch(
+        "custom_components.electrolux_pro.config_flow.TokenManager",
+        side_effect=_capture_tm,
+    ):
+        # Reauth
+        async def _rotate_reauth() -> None:
+            assert captured_callback is not None
+            captured_callback("reauth_access", "reauth_refresh", "test_api_key")
+
+        mock_appliance_client.test_connection.side_effect = _rotate_reauth
+        result = await mock_config_entry.start_reauth_flow(hass)
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input=valid_user_input
+        )
+        assert result["type"] is data_entry_flow.FlowResultType.ABORT
+        assert result["reason"] == "reauth_successful"
+        assert mock_config_entry.data == {
+            CONF_API_KEY: "test_api_key",
+            CONF_ACCESS_TOKEN: "reauth_access",
+            CONF_REFRESH_TOKEN: "reauth_refresh",
+        }
+
+        # Reconfigure
+        async def _rotate_reconfigure() -> None:
+            assert captured_callback is not None
+            captured_callback("reconf_access", "reconf_refresh", "test_api_key")
+
+        mock_appliance_client.test_connection.side_effect = _rotate_reconfigure
+        result = await mock_config_entry.start_reconfigure_flow(hass)
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input=valid_user_input
+        )
+        assert result["type"] is data_entry_flow.FlowResultType.ABORT
+        assert result["reason"] == "reconfigure_successful"
+        assert mock_config_entry.data == {
+            CONF_API_KEY: "test_api_key",
+            CONF_ACCESS_TOKEN: "reconf_access",
+            CONF_REFRESH_TOKEN: "reconf_refresh",
+        }

@@ -43,7 +43,9 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 session = async_get_clientsession(self.hass)
-                token_manager = await _authenticate_user(self.hass, user_input)
+                token_manager, token_data = await _authenticate_user(
+                    self.hass, user_input
+                )
                 client = ApplianceClient(
                     token_manager=token_manager,
                     external_user_agent=USER_AGENT,
@@ -61,7 +63,7 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 return self.async_create_entry(
                     title=f"Electrolux for {email}",
-                    data=user_input,
+                    data=token_data,
                 )
 
         return self._show_form(step_id="user", errors=errors)
@@ -80,7 +82,9 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input:
             try:
-                token_manager = await _authenticate_user(self.hass, user_input)
+                token_manager, token_data = await _authenticate_user(
+                    self.hass, user_input
+                )
             except InvalidCredentialsException, BadCredentialsException:
                 errors["base"] = "invalid_auth"
             except FailedConnectionException:
@@ -90,11 +94,7 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_mismatch()
                 return self.async_update_reload_and_abort(
                     self._get_reauth_entry(),
-                    data_updates={
-                        CONF_ACCESS_TOKEN: user_input[CONF_ACCESS_TOKEN],
-                        CONF_REFRESH_TOKEN: user_input[CONF_REFRESH_TOKEN],
-                        CONF_API_KEY: user_input[CONF_API_KEY],
-                    },
+                    data_updates=token_data,
                 )
 
         return self._show_form(step_id="reauth_confirm", errors=errors)
@@ -107,7 +107,9 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input:
             try:
-                token_manager = await _authenticate_user(self.hass, user_input)
+                token_manager, token_data = await _authenticate_user(
+                    self.hass, user_input
+                )
             except InvalidCredentialsException, BadCredentialsException:
                 errors["base"] = "invalid_auth"
             except FailedConnectionException:
@@ -117,11 +119,7 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_mismatch()
                 return self.async_update_reload_and_abort(
                     self._get_reconfigure_entry(),
-                    data_updates={
-                        CONF_ACCESS_TOKEN: user_input[CONF_ACCESS_TOKEN],
-                        CONF_REFRESH_TOKEN: user_input[CONF_REFRESH_TOKEN],
-                        CONF_API_KEY: user_input[CONF_API_KEY],
-                    },
+                    data_updates=token_data,
                 )
 
         return self._show_form(step_id="reconfigure", errors=errors)
@@ -145,12 +143,24 @@ class ElectroluxConfigFlow(ConfigFlow, domain=DOMAIN):
 
 async def _authenticate_user(
     hass: HomeAssistant, user_input: Mapping[str, Any]
-) -> TokenManager:
+) -> tuple[TokenManager, dict[str, str]]:
     session = async_get_clientsession(hass)
+    token_data: dict[str, str] = {
+        CONF_API_KEY: str(user_input[CONF_API_KEY]),
+        CONF_ACCESS_TOKEN: str(user_input[CONF_ACCESS_TOKEN]),
+        CONF_REFRESH_TOKEN: str(user_input[CONF_REFRESH_TOKEN]),
+    }
+
+    def _on_token_update(access_token: str, refresh_token: str, api_key: str) -> None:
+        token_data[CONF_ACCESS_TOKEN] = access_token
+        token_data[CONF_REFRESH_TOKEN] = refresh_token
+        token_data[CONF_API_KEY] = api_key
+
     token_manager = TokenManager(
-        access_token=user_input[CONF_ACCESS_TOKEN],
-        refresh_token=user_input[CONF_REFRESH_TOKEN],
-        api_key=user_input[CONF_API_KEY],
+        access_token=token_data[CONF_ACCESS_TOKEN],
+        refresh_token=token_data[CONF_REFRESH_TOKEN],
+        api_key=token_data[CONF_API_KEY],
+        on_token_update=_on_token_update,
         session=session,
     )
 
@@ -165,4 +175,4 @@ async def _authenticate_user(
     # Test a connection in the config flow
     await appliance_client.test_connection()
 
-    return token_manager
+    return token_manager, token_data
