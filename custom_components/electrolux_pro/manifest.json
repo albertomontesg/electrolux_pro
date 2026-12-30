@@ -11,5 +11,5 @@
   "requirements": [
     "electrolux-group-developer-sdk@https://github.com/albertomontesg/electrolux-group-developer-sdk/releases/download/v0.8.0/electrolux_group_developer_sdk-0.8.0-py3-none-any.whl"
   ],
-  "version": "1.0.2"
+  "version": "1.0.3"
 }

@@ -3892,7 +3892,9 @@
     'capabilities': dict({
       <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'celsius',
+        'descriptive',
         'fahrenheit',
+        'kelvin',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -3932,7 +3934,9 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Supex oven Temperature unit',
       <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'celsius',
+        'descriptive',
         'fahrenheit',
+        'kelvin',
       ]),
     }),
     'context': <ANY>,

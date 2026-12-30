@@ -723,3 +723,49 @@ async def test_dw_extended_selects(
     appliances.send_command.assert_called_once_with(
         appliance_id, {"displayOnFloor": "OFF"}
     )
+
+
+@pytest.mark.parametrize("appliance_fixture", ["supex_structured_oven"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_so_temperature_unit_descriptive_and_kelvin(
+    hass: HomeAssistant,
+    appliances: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test SO temperature_unit maps DESCRIPTIVE and KELVIN without warnings."""
+    appliance_id = get_appliance_id("supex_structured_oven")
+    app_data = (await appliances.get_appliance_data())[0]
+    app_data.details.capabilities.update(
+        {
+            "temperatureRepresentation": {
+                "access": "readwrite",
+                "type": "string",
+                "values": {
+                    "CELSIUS": {},
+                    "FAHRENHEIT": {},
+                    "KELVIN": {},
+                    "DESCRIPTIVE": {},
+                },
+            }
+        }
+    )
+    state = await appliances.get_appliance_state(appliance_id)
+    state.connectionState = "connected"
+    state.properties["reported"].update(
+        {"remoteControl": "ENABLED", "temperatureRepresentation": "DESCRIPTIVE"}
+    )
+
+    with caplog.at_level("WARNING"):
+        await setup_integration(hass, mock_config_entry)
+
+    entity_state = hass.states.get("select.supex_oven_temperature_unit")
+    assert entity_state is not None
+    assert entity_state.state == "descriptive"
+    assert entity_state.attributes["options"] == [
+        "celsius",
+        "descriptive",
+        "fahrenheit",
+        "kelvin",
+    ]
+    assert "Unmapped Electrolux option found for temperature_unit" not in caplog.text

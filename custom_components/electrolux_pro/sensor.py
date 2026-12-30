@@ -361,7 +361,7 @@ STRUCTURED_OVEN_ELECTROLUX_SENSORS: tuple[
             )
         ),
         value_fn=lambda appliance: appliance.get_current_temperature_unit(),
-        known_values={"celsius", "fahrenheit"},
+        known_values={"celsius", "fahrenheit", "kelvin", "descriptive"},
     ),
 )
 

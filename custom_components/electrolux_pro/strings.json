@@ -777,7 +777,9 @@
         "name": "Temperature unit",
         "state": {
           "celsius": "Celsius",
-          "fahrenheit": "Fahrenheit"
+          "descriptive": "Descriptive",
+          "fahrenheit": "Fahrenheit",
+          "kelvin": "Kelvin"
         }
       },
       "upperoven_fast_heat_up": {
@@ -1193,7 +1195,9 @@
         "name": "Temperature unit",
         "state": {
           "celsius": "Celsius",
-          "fahrenheit": "Fahrenheit"
+          "descriptive": "Descriptive",
+          "fahrenheit": "Fahrenheit",
+          "kelvin": "Kelvin"
         }
       },
       "time_left": {

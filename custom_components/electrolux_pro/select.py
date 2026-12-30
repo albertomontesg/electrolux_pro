@@ -940,7 +940,12 @@ SO_ROOT_ELECTROLUX_SELECT: tuple[ElectroluxSelectDescription[SOAppliance], ...] 
             appliance.is_temperature_unit_writable()
             and bool(appliance.get_temperature_unit_options())
         ),
-        electrolux_ha_map={"CELSIUS": "celsius", "FAHRENHEIT": "fahrenheit"},
+        electrolux_ha_map={
+            "CELSIUS": "celsius",
+            "FAHRENHEIT": "fahrenheit",
+            "KELVIN": "kelvin",
+            "DESCRIPTIVE": "descriptive",
+        },
     ),
     ElectroluxSelectDescription[SOAppliance](
         key="water_hardness",
