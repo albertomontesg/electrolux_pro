@@ -10,6 +10,8 @@ from electrolux_group_developer_sdk.client.dto.appliance_state import ApplianceS
 from electrolux_group_developer_sdk.client.dto.email import Email
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from syrupy.assertion import SnapshotAssertion
 
 from custom_components.electrolux_pro.const import CONF_REFRESH_TOKEN, DOMAIN
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_API_KEY
@@ -36,6 +38,12 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 def mock_bluetooth_adapters() -> Generator[None]:
     """Avoid patching removed habluetooth.util.recover_adapter on habluetooth>=10."""
     return
+
+
+@pytest.fixture
+def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
+    """Return snapshot assertion fixture with the Home Assistant extension."""
+    return snapshot.use_extension(HomeAssistantSnapshotExtension)
 
 
 @pytest.fixture
